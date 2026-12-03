@@ -80,26 +80,92 @@
     renderStats();
     const { rankMap } = ranked();
     const rows = filtered();
-    if (!rows.length) { tableBody.innerHTML = `<tr><td colspan="9" class="muted" style="padding:24px">Belum ada kandidat yang cocok dengan filter ini.</td></tr>`; return; }
+    if (!rows.length) { tableBody.innerHTML = `<tr><td colspan="10" class="muted" style="padding:24px">Belum ada kandidat yang cocok dengan filter ini.</td></tr>`; updateSelection(); return; }
     tableBody.innerHTML = rows.map((c) => {
       const r = rankMap.get(c.id);
       const [tt, tc] = tier(c.total_score);
       const [st, sc] = STATUS[c.status] || [c.status, "badge-progress"];
       const fl = flags(c);
+      const scoring = autoEvalId === c.id ? ' <span class="badge badge-knowledge">AI sedang menilai...</span>' : "";
       return `<tr data-id="${c.id}">
-        <td>${r ? `<div class="rank ${r <= 3 ? "r" + r : ""}">${r}</div>` : '<span class="muted">—</span>'}</td>
+        <td class="sel-cell"><input type="checkbox" class="row-check" data-id="${c.id}" ${selected.has(c.id) ? "checked" : ""} aria-label="Pilih ${esc(c.name)}" /></td>
+        <td>${r ?`<div class="rank ${r <= 3 ? "r" + r : ""}">${r}</div>` : '<span class="muted">—</span>'}</td>
         <td><div style="font-weight:700">${esc(c.name)}</div><div class="muted" style="font-size:12px">${esc(c.email)}</div>
           <span class="badge ${sc}" style="margin-top:4px">${st}</span>${fl.length ? ` <span class="flag">⚑ ${fl.join(", ")}</span>` : ""}</td>
         <td>${bar(objPct(c))}</td><td>${bar(c.essay_score)}</td><td>${bar(c.complaint_score)}</td><td style="white-space:nowrap">${typing(c)}</td>
         <td>${c.total_score != null ? `<b style="font-size:18px">${c.total_score}</b>` : '<span class="muted">—</span>'}</td>
-        <td><span class="badge ${tc}">${tt}</span></td>
+        <td><span class="badge ${tc}">${tt}</span>${scoring}</td>
         <td><span class="badge badge-none">${DECISION[c.decision || "new"]}</span></td></tr>`;
     }).join("");
-    tableBody.querySelectorAll("tr[data-id]").forEach((row) => row.addEventListener("click", () => openDetail(row.dataset.id)));
+    tableBody.querySelectorAll("tr[data-id]").forEach((row) => row.addEventListener("click", (e) => {
+      if (e.target.closest(".sel-cell")) return; // klik checkbox tidak membuka detail
+      openDetail(row.dataset.id);
+    }));
+    tableBody.querySelectorAll(".row-check").forEach((cb) => cb.addEventListener("change", () => {
+      if (cb.checked) selected.add(cb.dataset.id); else selected.delete(cb.dataset.id);
+      updateSelection();
+    }));
+    updateSelection();
+  }
+
+  // ---------- Pilih & hapus ----------
+  const selected = new Set();
+  function updateSelection() {
+    const visible = [...tableBody.querySelectorAll(".row-check")];
+    const allBox = $("checkAll");
+    allBox.checked = visible.length > 0 && visible.every((cb) => cb.checked);
+    allBox.indeterminate = !allBox.checked && visible.some((cb) => cb.checked);
+    const btn = $("deleteSelBtn");
+    btn.hidden = selected.size === 0;
+    btn.textContent = `Hapus terpilih (${selected.size})`;
+  }
+  $("checkAll").addEventListener("change", (e) => {
+    tableBody.querySelectorAll(".row-check").forEach((cb) => {
+      cb.checked = e.target.checked;
+      if (cb.checked) selected.add(cb.dataset.id); else selected.delete(cb.dataset.id);
+    });
+    updateSelection();
+  });
+  async function deleteCandidates(ids) {
+    const names = ids.map((id) => (all.find((c) => c.id === id) || {}).name || "?");
+    const label = ids.length === 1 ? `data tes ${names[0]}` : `${ids.length} data tes (${names.slice(0, 5).join(", ")}${names.length > 5 ? ", ..." : ""})`;
+    if (!confirm(`Hapus ${label}?\n\nJawaban, transkrip chat, dan hasil tes mengetik ikut terhapus. Tidak bisa dibatalkan.`)) return false;
+    try {
+      const r = await api("/api/admin/delete", { method: "POST", body: JSON.stringify({ candidate_ids: ids }) });
+      ids.forEach((id) => selected.delete(id));
+      await load();
+      showError("");
+      if (r.deleted < ids.length) showError(`${ids.length - r.deleted} data tidak ditemukan (mungkin sudah terhapus).`);
+      return true;
+    } catch (e) { alert(e.message); return false; }
+  }
+  $("deleteSelBtn").onclick = () => deleteCandidates([...selected]);
+
+  // ---------- Penilaian AI otomatis ----------
+  // Kandidat yang sudah selesai tapi belum dinilai (mis. penilaian otomatis dari browser
+  // kandidat gagal) langsung dinilai satu per satu di latar belakang.
+  let autoEvalId = null, autoEvalRunning = false;
+  const autoEvalFailed = new Set();
+  async function autoEvaluatePending() {
+    if (autoEvalRunning) return;
+    autoEvalRunning = true;
+    try {
+      for (;;) {
+        const next = all.find((c) => c.status === "completed" && !c.evaluated_at && !autoEvalFailed.has(c.id));
+        if (!next) break;
+        autoEvalId = next.id; renderTable();
+        try {
+          const r = await api("/api/admin/evaluate", { method: "POST", body: JSON.stringify({ candidate_id: next.id }) });
+          Object.assign(next, { essay_score: r.essay_score, complaint_score: r.complaint_score, total_score: r.total_score, ai_evaluation: r.ai_evaluation, evaluated_at: new Date().toISOString() });
+        } catch (_) { autoEvalFailed.add(next.id); }
+      }
+    } finally {
+      autoEvalId = null; autoEvalRunning = false; renderTable();
+    }
   }
 
   async function load() {
-    try { showError(""); all = (await api("/api/admin/results")).candidates; renderTable(); }
+    try { showError(""); all = (await api("/api/admin/results")).candidates; renderTable(); autoEvaluatePending(); }
     catch (e) { showError(e.message); tableBody.innerHTML = ""; }
   }
 
@@ -118,7 +184,7 @@
         <div><h2 style="font-size:24px;margin-bottom:4px">${esc(c.name)}</h2>
           <div class="muted">${esc(c.email)}${c.phone ? " · " + esc(c.phone) : ""}</div>
           ${c.phone ? `<a class="link-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(c.phone.replace(/\D/g, "").replace(/^0/, "62"))}">Chat WhatsApp</a>` : ""}</div>
-        <button class="btn btn-ghost btn-sm" id="closeBtn" style="align-self:flex-start">Tutup</button></div>
+        <div style="display:flex;gap:8px;align-self:flex-start"><button class="btn btn-danger btn-sm" id="deleteOneBtn">Hapus</button><button class="btn btn-ghost btn-sm" id="closeBtn">Tutup</button></div></div>
 
       <div class="panel-card"><div class="score-hero">
         <div class="score-ring" style="background:${ring}"><span>${c.total_score ?? "—"}</span></div>
@@ -174,6 +240,7 @@
       drawerPanel.innerHTML = h;
 
       $("closeBtn").onclick = closeDrawer;
+      $("deleteOneBtn").onclick = async () => { if (await deleteCandidates([id])) closeDrawer(); };
       const evalBtn = $("evalBtn");
       if (evalBtn) evalBtn.onclick = async () => {
         evalBtn.disabled = true; evalBtn.textContent = "AI sedang menilai (sekitar 10-30 detik)...";
@@ -200,17 +267,14 @@
 
   // ---------- Nilai massal & ekspor ----------
   $("evalAllBtn").onclick = async (e) => {
+    // Coba lagi semua yang belum dinilai, termasuk yang tadi gagal dinilai otomatis
     const todo = all.filter((c) => c.status === "completed" && !c.evaluated_at);
     if (!todo.length) { alert("Semua kandidat yang sudah selesai sudah dinilai."); return; }
-    const btn = e.target; btn.disabled = true;
-    let ok = 0;
-    for (let i = 0; i < todo.length; i++) {
-      btn.textContent = `Menilai ${i + 1} dari ${todo.length}...`;
-      try { await api("/api/admin/evaluate", { method: "POST", body: JSON.stringify({ candidate_id: todo[i].id }) }); ok++; } catch (_) {}
-    }
-    btn.disabled = false; btn.textContent = "Nilai semua yang belum dinilai";
-    await load();
-    if (ok < todo.length) showError(`${todo.length - ok} kandidat gagal dinilai. Coba lagi beberapa saat.`);
+    const btn = e.target; btn.disabled = true; btn.textContent = "Menilai...";
+    autoEvalFailed.clear();
+    await autoEvaluatePending();
+    btn.disabled = false; btn.textContent = "Nilai ulang yang belum dinilai";
+    if (autoEvalFailed.size) showError(`${autoEvalFailed.size} kandidat gagal dinilai. Coba lagi beberapa saat.`);
   };
 
   $("exportBtn").onclick = () => {

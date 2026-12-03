@@ -191,6 +191,9 @@
       }),
     }).catch(() => {});
 
+    // Penilaian AI otomatis (server menunggu sampai status completed)
+    fetch("/api/auto-evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ candidate_id: candidateId }) }).catch(() => {});
+
     const wait = new Promise((r) => setTimeout(r, 2500));
     Promise.race([req, wait]).then(() => {
       sessionStorage.clear();

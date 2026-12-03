@@ -6,29 +6,7 @@
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
 const T = require("./_lib/tables");
 const { callGroqWithRouter } = require("./_lib/groqRouter");
-
-const TOPICS = [
-  { platform: "shopee", topic: "barang diterima dalam kondisi rusak/pecah" },
-  { platform: "shopee", topic: "resi tidak update selama beberapa hari padahal status 'dikirim'" },
-  { platform: "shopee", topic: "produk yang diterima tidak sesuai deskripsi/warna/ukuran" },
-  { platform: "shopee", topic: "pengajuan refund ditolak tapi pembeli merasa berhak dapat refund" },
-  { platform: "tiktok", topic: "paket belum sampai padahal estimasi pengiriman sudah lewat jauh" },
-  { platform: "tiktok", topic: "barang yang datang adalah produk yang salah/berbeda dari pesanan" },
-  { platform: "tiktok", topic: "kupon/voucher yang dipakai saat checkout tidak terpakai sesuai promosi" },
-  { platform: "tiktok", topic: "penjual lambat merespons chat selama proses sebelum pesanan dikirim" },
-];
-
-const PERSONAS = [
-  "pelanggan yang sudah menunggu lama dan mulai tidak sabar",
-  "pelanggan yang marah dan menulis dengan huruf kapital",
-  "pelanggan yang kecewa tapi masih cukup sopan",
-  "pelanggan yang mengancam akan memberi rating bintang 1 dan komplain ke media sosial",
-  "pelanggan yang bingung dan butuh penjelasan detail langkah demi langkah",
-];
-
-function pickRandom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
+const { TOPICS, PERSONAS, pickRandom, systemPrompt, openingInstruction, cleanReply } = require("./_lib/customerPersona");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -61,16 +39,14 @@ module.exports = async (req, res) => {
     const chosen = pickRandom(candidateTopics);
     const persona = pickRandom(PERSONAS);
 
-    const systemPrompt = `Kamu berperan sebagai PELANGGAN (bukan CS) di platform ${chosen.platform === "shopee" ? "Shopee" : "TikTok Shop"} yang sedang komplain ke customer service toko.
-Konteks masalah: ${chosen.topic}.
-Gaya/emosi kamu saat ini: ${persona}.
-Tulis SATU pesan pembuka (2-5 kalimat) dalam Bahasa Indonesia sehari-hari, realistis seperti chat asli pelanggan ke CS.
-JANGAN menyelesaikan masalahmu sendiri, JANGAN berperan sebagai CS, dan JANGAN gunakan format markdown atau tanda kutip. Langsung tulis isi pesannya saja.`;
-
-    const { text, usedKeyIndex } = await callGroqWithRouter(
-      [{ role: "system", content: systemPrompt }, { role: "user", content: "Mulai keluhanmu sekarang." }],
-      { temperature: 0.9, max_tokens: 220 }
+    const { text: raw, usedKeyIndex } = await callGroqWithRouter(
+      [
+        { role: "system", content: systemPrompt({ platform: chosen.platform, topic: chosen.topic, persona }) },
+        { role: "user", content: openingInstruction() },
+      ],
+      { temperature: 0.95, max_tokens: 180 }
     );
+    const text = cleanReply(raw);
 
     const { data: sim, error: simErr } = await supabase
       .from(T.SIMULATIONS)

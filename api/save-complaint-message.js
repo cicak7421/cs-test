@@ -6,6 +6,7 @@
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
 const T = require("./_lib/tables");
 const { callGroqWithRouter } = require("./_lib/groqRouter");
+const { systemPrompt, cleanReply } = require("./_lib/customerPersona");
 
 const MAX_EXCHANGES = parseInt(process.env.MAX_COMPLAINT_EXCHANGES || "5", 10);
 
@@ -59,14 +60,15 @@ module.exports = async (req, res) => {
     }
 
     // Susun ulang percakapan buat konteks Groq
-    const systemPrompt = `Kamu berperan sebagai PELANGGAN (bukan CS) di platform ${
-      sim.platform === "shopee" ? "Shopee" : "TikTok Shop"
-    } yang sedang komplain ke customer service toko.
-Konteks masalah: ${sim.scenario_topic}.
-Gaya/emosi kamu: ${sim.persona}, tapi responsmu boleh sedikit mereda kalau CS menjawab dengan baik, atau makin kesal kalau CS menjawab buruk/tidak membantu.
-Balas SATU pesan singkat (1-4 kalimat) melanjutkan percakapan, dalam Bahasa Indonesia sehari-hari, seperti chat asli. JANGAN berperan sebagai CS. JANGAN gunakan markdown.`;
+    // Pelanggan AI: gaya chat manusia yang sedang kesal (lihat api/_lib/customerPersona.js)
+    const isLastTurn = agentTurns + 1 >= MAX_EXCHANGES;
+    const sys =
+      systemPrompt({ platform: sim.platform, topic: sim.scenario_topic, persona: sim.persona }) +
+      (isLastTurn
+        ? "\n\nIni balasan terakhirmu di percakapan ini: tutup dengan reaksi yang sesuai kualitas jawaban CS (puas, setengah puas, atau tetap kecewa)."
+        : "");
 
-    const conversation = [{ role: "system", content: systemPrompt }];
+    const conversation = [{ role: "system", content: sys }];
     for (const h of history) {
       conversation.push({
         role: h.role === "ai_customer" ? "assistant" : "user",
@@ -75,10 +77,11 @@ Balas SATU pesan singkat (1-4 kalimat) melanjutkan percakapan, dalam Bahasa Indo
     }
     conversation.push({ role: "user", content: String(message).trim() });
 
-    const { text, usedKeyIndex } = await callGroqWithRouter(conversation, {
-      temperature: 0.85,
-      max_tokens: 200,
+    const { text: raw, usedKeyIndex } = await callGroqWithRouter(conversation, {
+      temperature: 0.95,
+      max_tokens: 180,
     });
+    const text = cleanReply(raw);
 
     const { error: aiInsertErr } = await supabase.from(T.MESSAGES).insert({
       simulation_id,

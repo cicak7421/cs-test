@@ -146,6 +146,9 @@
       }),
     });
 
+    // Seluruh tes selesai: minta penilaian AI otomatis (berjalan di latar belakang)
+    fetch("/api/auto-evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ candidate_id: candidateId }) }).catch(() => {});
+
     if (violation) {
       await Promise.race([req.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
       sessionStorage.clear();

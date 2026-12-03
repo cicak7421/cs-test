@@ -194,6 +194,8 @@
     });
 
     if (violation) {
+      // Tes berakhir di sini: minta penilaian AI otomatis
+      fetch("/api/auto-evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ candidate_id: candidateId }) }).catch(() => {});
       await Promise.race([req, new Promise((r) => setTimeout(r, 2500))]);
     } else {
       await req;
