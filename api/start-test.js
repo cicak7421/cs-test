@@ -68,6 +68,9 @@ module.exports = async (req, res) => {
     });
   } catch (err) {
     console.error("start-test error:", err);
+    // Diagnostik aman: hanya bentuk env (jumlah bagian & panjang), tanpa nilai.
+    const shape = (v) => (v ? { parts: v.trim().split(".").length, len: v.length, trimmedLen: v.trim().length, prefix: v.trim().slice(0, 3) } : null);
+    console.error("env shape:", JSON.stringify({ anon: shape(process.env.SUPABASE_ANON_KEY), csJwt: shape(process.env.SUPABASE_CS_JWT), url: process.env.SUPABASE_URL || null }));
 
     // Petunjuk penyebab (aman: tanpa membocorkan key/isi DB) supaya gampang di-debug
     const msg = String((err && err.message) || "");
