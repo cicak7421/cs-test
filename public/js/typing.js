@@ -9,47 +9,33 @@
   const DURATION =
     ((typeof TEST_CONFIG !== "undefined" && TEST_CONFIG.typingDurationSeconds) || 60) * 1000;
 
-  // Kalimat bertema CS marketplace. Diambil acak supaya teks tiap kandidat berbeda.
-  const SENTENCES = [
-    "Mohon maaf atas ketidaknyamanannya, Kak.",
-    "Boleh dibantu nomor pesanannya agar kami cek terlebih dahulu?",
-    "Paket Kakak saat ini sedang dalam perjalanan menuju kota tujuan.",
-    "Kami akan segera menghubungi pihak ekspedisi untuk menanyakan posisi paket.",
-    "Silakan kirimkan foto dan video unboxing produk yang diterima.",
-    "Dana akan dikembalikan ke metode pembayaran awal dalam 1 sampai 3 hari kerja.",
-    "Terima kasih sudah berbelanja di toko kami, semoga harimu menyenangkan.",
-    "Stok warna hitam untuk ukuran M sedang kosong, apakah mau ganti warna lain?",
-    "Pesanan yang masuk sebelum pukul 15.00 akan dikirim di hari yang sama.",
-    "Kami sudah meneruskan keluhan Kakak ke tim gudang untuk ditindaklanjuti.",
-    "Mohon ditunggu sebentar ya, Kak, kami sedang mengecek data pesanannya.",
-    "Untuk pengembalian barang, pastikan label dan kemasan masih lengkap.",
-    "Nomor resi akan otomatis muncul setelah paket diserahkan ke kurir.",
-    "Jika ada kendala lain, jangan ragu untuk menghubungi kami kembali.",
-    "Voucher gratis ongkir bisa dipakai dengan minimal belanja Rp50.000.",
-    "Kami pastikan produk yang dikirim sudah melalui pengecekan kualitas.",
-    "Apakah alamat pengiriman sudah sesuai dengan yang tertera di aplikasi?",
-    "Kami mohon maaf, pesanan Kakak tertunda karena lonjakan pesanan.",
-    "Silakan ajukan pengembalian melalui menu pesanan saya di aplikasi.",
-    "Ukuran yang tersedia saat ini adalah S, M, L, dan XL.",
-    "Kami akan mengirimkan barang pengganti setelah barang retur kami terima.",
-    "Mohon konfirmasi apabila paket sudah diterima dalam kondisi baik.",
-    "Estimasi pengiriman ke luar pulau biasanya memakan waktu 3 sampai 5 hari.",
-    "Terima kasih atas masukannya, Kak, akan kami sampaikan ke tim terkait.",
-  ];
+  // Kata acak (huruf kecil semua, tanpa tanda baca) yang sering dipakai CS marketplace.
+  // Tiap kandidat mendapat urutan acak, jadi tidak membentuk kalimat yang nyambung.
+  const WORDS = (
+    "paket pesanan kurir resi alamat pembeli toko barang ukuran warna stok gudang " +
+    "promo voucher ongkir refund retur dana saldo bayar transfer harga diskon produk " +
+    "kemasan label segel rusak cacat hilang terlambat sampai kirim terima tukar ganti " +
+    "cek bantu maaf terima kasih kakak mohon tunggu segera proses selesai batal ulang " +
+    "foto video bukti nomor nama kota pulau hari jam minggu bulan cepat lambat aman " +
+    "baru lama besar kecil hitam putih merah biru hijau abu sepatu tas baju celana " +
+    "jaket topi kaos kemeja sandal dompet jam tangan kain bahan katun jahitan kancing " +
+    "resleting tali sol karet ulasan bintang rating komplain keluhan solusi jawab tanya " +
+    "chat pesan balas sopan ramah jelas teliti jujur sabar tenang tepat benar salah " +
+    "cocok sesuai lengkap kurang lebih sisa habis tersedia kosong siap kemas antar jemput " +
+    "aplikasi menu akun email nomor kode sistem data catat laporan tim atasan admin"
+  ).split(" ");
 
   function buildTarget() {
-    const pool = SENTENCES.slice();
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+    // ±120 kata acak (±750 karakter): cukup panjang supaya tidak habis dalam 60 detik.
+    const out = [];
+    let prev = "";
+    while (out.length < 120) {
+      const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+      if (w === prev) continue; // hindari kata sama berturut-turut
+      out.push(w);
+      prev = w;
     }
-    // ±700 karakter: cukup panjang supaya tidak habis dalam 60 detik
-    let out = "";
-    for (const s of pool) {
-      if (out.length > 700) break;
-      out += (out ? " " : "") + s;
-    }
-    return out;
+    return out.join(" ");
   }
 
   const $ = (id) => document.getElementById(id);
