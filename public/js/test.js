@@ -202,6 +202,7 @@
   async function doSubmit(autoSubmitted) {
     if (submitted) return;
     submitted = true;
+    Guard.stop(); // pindah ke tahap berikutnya bukan pelanggaran
     submitBtn.disabled = true;
     submitBtn.textContent = autoSubmitted ? "Waktu habis, mengirim otomatis..." : "Mengirim...";
 

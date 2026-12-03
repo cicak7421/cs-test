@@ -140,6 +140,7 @@
   async function finish(violation) {
     if (done) return;
     done = true;
+    Guard.stop();
     input.disabled = true;
     $("finishBtn").disabled = true;
     const s = stats();

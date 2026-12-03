@@ -171,6 +171,7 @@
   async function doFinish(autoSubmitted, violation) {
     if (finished) return;
     finished = true;
+    Guard.stop(); // pindah ke tahap berikutnya bukan pelanggaran
     finishBtn.disabled = true;
     finishBtn.textContent = violation
       ? "Tes diakhiri..."
