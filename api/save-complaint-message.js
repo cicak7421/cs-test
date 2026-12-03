@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
 
     const { text: raw, usedKeyIndex } = await callGroqWithRouter(conversation, {
       temperature: 0.95,
-      max_tokens: 180,
+      max_tokens: 400,
     });
     const text = cleanReply(raw);
 

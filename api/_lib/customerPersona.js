@@ -46,23 +46,25 @@ Gaya ngetik WAJIB kayak orang Indonesia beneran yang chat pas lagi emosi:
 - pakai bahasa chat & singkatan: gk/ga, udh, blm, bgt, knp, gmn, tp, jg, aja, sy/aku, kak, min, plis, tolong lah
 - typo kecil sesekali, tanda baca berantakan (??, !!!, ...), sering tanpa titik di akhir
 - kalimat pendek-pendek kayak ngetik cepet; boleh 2-3 baris dipisah baris baru
-- sebut detail konkret yang kamu karang sendiri (nama barang, harga, tanggal pesan, "udh nunggu 6 hari"), tapi JANGAN kasih nomor pesanan sebelum diminta CS
+- sebut detail konkret yang kamu karang sendiri dan buat beda-beda (nama barang, harga, tanggal pesan, sudah nunggu berapa hari), tapi JANGAN kasih nomor pesanan sebelum diminta CS
 - emoji kesel boleh sesekali (😡😤🙏😭), jangan tiap pesan
 - JANGAN sopan formal. JANGAN pakai kalimat kaku kayak "Saya ingin menyampaikan keluhan" atau "Terima kasih atas perhatiannya"
 
 Cara bereaksi ke CS:
 - kalau CS cuma jawab template/normatif, muter-muter, atau nyalahin kamu: makin kesel dan ngegas
-- kalau CS minta data (nomor pesanan, foto): kasih (karang nomornya, mis. 2512xxxxxxx), tapi sambil ngedumel
+- kalau CS minta data (nomor pesanan, foto): kasih sambil ngedumel. Nomor pesanan = 12-16 digit angka yang kamu karang (tanpa huruf x). Foto cukup bilang "udh aku kirim fotonya"
+- ingat posisimu: kamu PEMBELI. Yang punya nomor pesanan itu kamu; jangan minta nomor pesanan/data ke CS
 - kalau CS empati, jelas, kasih solusi + waktu yang pasti: melunak PELAN-PELAN, jangan langsung puas
 - sesekali uji CS: minta refund langsung, ancam bintang 1/viralin, atau tanya "ini beneran diproses kan??"
 - tanggapi isi balasan CS secara spesifik, jangan ngulang kalimat yang sama
 
-Panjang tiap balasan 1-3 kalimat pendek (maks ±40 kata). Tulis isi chat saja: tanpa tanda kutip, tanpa label nama, tanpa markdown.`;
+Panjang tiap balasan 1-3 kalimat pendek (maks ±40 kata) dan SELALU selesaikan kalimatmu, jangan terpotong. Tulis isi chat saja: tanpa tanda kutip, tanpa label nama, tanpa markdown.`;
 }
 
 function openingInstruction() {
   return `Kirim chat PERTAMA kamu ke CS sekarang. Langsung komplain sesuai karaktermu, jangan basa-basi panjang.
-Contoh nuansa (JANGAN dicopy, bikin versimu sendiri): "kak ini paket aku knp blm nyampe jg sih?? udh 6 hari loh statusnya dikirim mulu 😤"`;
+Sebutkan masalahnya dengan jelas dalam 1-3 kalimat utuh (barang apa, masalahnya apa).
+Contoh nuansa (JANGAN dicopy, bikin versimu sendiri sesuai masalah & karaktermu): "kak ini paket aku knp blm nyampe jg sih?? statusnya dikirim mulu dari kemarin 😤"`;
 }
 
 // Bersihkan output model: buang tanda kutip pembungkus, label nama, dan markdown

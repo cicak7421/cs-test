@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
         { role: "system", content: systemPrompt({ platform: chosen.platform, topic: chosen.topic, persona }) },
         { role: "user", content: openingInstruction() },
       ],
-      { temperature: 0.95, max_tokens: 180 }
+      { temperature: 0.95, max_tokens: 400 }
     );
     const text = cleanReply(raw);
 
