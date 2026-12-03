@@ -27,22 +27,24 @@
   <div class="card" id="introCard">
     <span class="eyebrow">Tahap terakhir</span>
     <h2 style="font-size:24px;margin-bottom:10px">Tes kecepatan mengetik</h2>
-    <p class="muted">Ketik ulang kata-kata acak yang muncul secepat dan seteliti mungkin. Waktu <b id="durLabel">60 detik</b> mulai berjalan saat kamu menekan tombol mulai.</p>
+    <p class="muted">Ketik kata-kata acak yang muncul, satu per satu, secepat dan seteliti mungkin. Waktu <b id="durLabel">60 detik</b> mulai berjalan saat kamu mengetik huruf pertama.</p>
     <ul class="typing-rules">
-      <li>Teksnya berupa kata-kata acak, semuanya huruf kecil tanpa tanda baca. Pisahkan tiap kata dengan satu spasi.</li>
-      <li>Huruf yang salah ditandai merah. Kamu boleh menghapus (Backspace) untuk memperbaikinya.</li>
-      <li>Copy-paste tidak bisa dipakai dan tercatat.</li>
+      <li>Ketik kata yang disorot, lalu tekan <b>spasi</b> untuk lanjut ke kata berikutnya.</li>
+      <li>Kata yang sudah lewat <b>tidak bisa diubah lagi</b>. Benar jadi hijau, salah jadi merah.</li>
+      <li>Semua huruf kecil tanpa tanda baca. Copy-paste tidak bisa dipakai.</li>
       <li>Jangan pindah tab atau minimize. Aturan peringatan tetap berlaku.</li>
     </ul>
     <button class="btn btn-primary btn-block" id="startBtn">Mulai tes mengetik</button>
   </div>
 
   <div class="card" id="typingCard" hidden>
-    <div class="typing-target" id="targetText" aria-label="Teks yang harus diketik"></div>
-    <label for="typingInput" class="sr-only">Ketik teks di atas</label>
-    <textarea id="typingInput" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Mulai ketik di sini..."></textarea>
+    <div class="word-box" id="wordBox" aria-label="Kata yang harus diketik"></div>
+    <div class="word-input-row">
+      <label for="typingInput" class="sr-only">Ketik kata yang disorot</label>
+      <input type="text" id="typingInput" class="word-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" placeholder="ketik di sini, spasi untuk lanjut" />
+    </div>
     <div class="typing-meta"><span id="wpmLive">0 WPM</span><span id="accLive">Akurasi 100%</span></div>
-    <button class="btn btn-dark btn-block" id="finishBtn" style="margin-top:14px">Selesai</button>
+    <button class="btn btn-ghost btn-block" id="finishBtn" style="margin-top:14px">Selesai lebih awal</button>
   </div>
 
   <div class="card" id="resultCard" hidden>
@@ -51,6 +53,7 @@
       <div><b id="resWpm">0</b><small>kata per menit</small></div>
       <div><b id="resAcc">0%</b><small>akurasi</small></div>
     </div>
+    <p class="muted" id="resWords" style="text-align:center;margin-bottom:4px"></p>
     <p class="muted" id="resNote" style="text-align:center">Menyimpan hasil...</p>
   </div>
 </div>

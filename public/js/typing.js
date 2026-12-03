@@ -1,4 +1,9 @@
-// public/js/typing.js — Tes kecepatan mengetik (tahap terakhir)
+// public/js/typing.js — Tes kecepatan mengetik (tahap terakhir), model per kata
+// Cara kerja (mirip 10fastfingers):
+//  - Kata acak tampil di kotak dengan tinggi tetap; kata aktif di-highlight.
+//  - Kandidat mengetik satu kata di kotak input. Spasi/Enter = kata dikunci, input
+//    dikosongkan, lanjut ke kata berikutnya. Kata yang sudah lewat tidak bisa direvisi.
+//  - Timer 60 detik mulai saat huruf pertama diketik.
 (function () {
   const candidateId = sessionStorage.getItem("candidate_id");
   if (!candidateId) {
@@ -10,7 +15,6 @@
     ((typeof TEST_CONFIG !== "undefined" && TEST_CONFIG.typingDurationSeconds) || 60) * 1000;
 
   // Kata acak (huruf kecil semua, tanpa tanda baca) yang sering dipakai CS marketplace.
-  // Tiap kandidat mendapat urutan acak, jadi tidak membentuk kalimat yang nyambung.
   const WORDS = (
     "paket pesanan kurir resi alamat pembeli toko barang ukuran warna stok gudang " +
     "promo voucher ongkir refund retur dana saldo bayar transfer harga diskon produk " +
@@ -25,79 +29,90 @@
     "aplikasi menu akun email nomor kode sistem data catat laporan tim atasan admin"
   ).split(" ");
 
-  function buildTarget() {
-    // ±120 kata acak (±750 karakter): cukup panjang supaya tidak habis dalam 60 detik.
+  function buildWords(n) {
     const out = [];
     let prev = "";
-    while (out.length < 120) {
+    while (out.length < n) {
       const w = WORDS[Math.floor(Math.random() * WORDS.length)];
       if (w === prev) continue; // hindari kata sama berturut-turut
       out.push(w);
       prev = w;
     }
-    return out.join(" ");
+    return out;
   }
 
   const $ = (id) => document.getElementById(id);
   $("ticketNo").textContent = "Sesi #" + candidateId.slice(0, 8).toUpperCase();
   $("durLabel").textContent = Math.round(DURATION / 1000) + " detik";
 
-  const target = buildTarget();
+  const words = buildWords(150); // jauh lebih banyak dari yang bisa diketik dalam 60 detik
+  const typed = []; // kata yang sudah dikunci, per posisi
+  const box = $("wordBox");
   const input = $("typingInput");
-  const targetEl = $("targetText");
   const timerValueEl = $("timerValue");
   const timerBoxEl = $("timerBox");
 
-  // Render teks target sebagai span per karakter
-  const spans = [];
-  for (const ch of target) {
+  const spans = words.map((w) => {
     const sp = document.createElement("span");
-    sp.textContent = ch;
-    targetEl.appendChild(sp);
-    spans.push(sp);
-  }
+    sp.className = "w";
+    sp.textContent = w;
+    box.appendChild(sp);
+    box.appendChild(document.createTextNode(" "));
+    return sp;
+  });
 
   let startedAt = 0;
   let done = false;
   let pasteCount = 0;
 
   function stats() {
-    const typed = input.value;
-    let correct = 0;
-    for (let i = 0; i < typed.length && i < target.length; i++) if (typed[i] === target[i]) correct++;
+    let correctWords = 0;
+    let correctChars = 0;
+    typed.forEach((t, i) => {
+      if (t === words[i]) {
+        correctWords++;
+        correctChars += t.length + 1; // +1 untuk spasi
+      }
+    });
     const elapsed = startedAt ? Math.min(DURATION, Date.now() - startedAt) : 0;
     const minutes = Math.max(5000, elapsed) / 60000;
     return {
-      typed,
-      correct,
+      correctWords,
+      wrongWords: typed.length - correctWords,
+      wpm: typed.length ? Math.round(correctChars / 5 / minutes) : 0,
+      acc: typed.length ? Math.round((correctWords / typed.length) * 100) : 100,
       elapsed,
-      wpm: typed.length ? Math.round(correct / 5 / minutes) : 0,
-      acc: typed.length ? Math.round((correct / typed.length) * 100) : 100,
     };
   }
 
-  let lastLen = 0;
-  function paint() {
-    const typed = input.value;
-    const upTo = Math.max(lastLen, typed.length) + 1;
-    for (let i = 0; i < Math.min(upTo, spans.length); i++) {
-      const sp = spans[i];
-      if (i < typed.length) sp.className = typed[i] === target[i] ? "ok" : "bad";
-      else sp.className = i === typed.length ? "cur" : "";
-    }
-    lastLen = typed.length;
-    // Gulir supaya karakter aktif tetap terlihat
-    const cur = spans[Math.min(typed.length, spans.length - 1)];
-    if (cur) {
-      const top = cur.offsetTop - targetEl.offsetTop;
-      if (top > targetEl.scrollTop + targetEl.clientHeight - 40 || top < targetEl.scrollTop) {
-        targetEl.scrollTop = Math.max(0, top - 30);
-      }
-    }
+  // Geser tampilan supaya baris kata aktif selalu di baris pertama kotak
+  function scrollToCurrent() {
+    const cur = spans[typed.length];
+    if (!cur) return;
+    box.scrollTop = Math.max(0, cur.offsetTop - spans[0].offsetTop);
+  }
+
+  function markCurrent() {
+    const cur = spans[typed.length];
+    if (!cur) return;
+    const val = input.value;
+    cur.className = "w cur" + (val && !words[typed.length].startsWith(val) ? " cur-bad" : "");
+  }
+
+  function updateLive() {
     const s = stats();
     $("wpmLive").textContent = s.wpm + " WPM";
     $("accLive").textContent = "Akurasi " + s.acc + "%";
-    if (typed.length >= target.length) finish(false);
+  }
+
+  function commitWord(value) {
+    const i = typed.length;
+    if (i >= words.length) return;
+    typed.push(value);
+    spans[i].className = "w " + (value === words[i] ? "ok" : "bad");
+    if (typed.length >= words.length) return finish(false);
+    scrollToCurrent();
+    updateLive();
   }
 
   function fmt(ms) {
@@ -114,13 +129,48 @@
     setTimeout(tick, 200);
   }
 
+  // Input: spasi/Enter mengunci kata. Ditangani lewat event "input" supaya juga
+  // jalan di keyboard HP (yang sering tidak mengirim keydown spasi).
+  input.addEventListener("input", () => {
+    if (done) return;
+    if (!startedAt && input.value.trim()) {
+      startedAt = Date.now();
+      tick();
+    }
+    const val = input.value;
+    if (/\s/.test(val)) {
+      const parts = val.split(/\s+/);
+      if (parts[0]) commitWord(parts[0]);
+      // Sisa ketikan setelah spasi (kalau mengetik sangat cepat) jadi awal kata berikutnya
+      input.value = parts.slice(1).join("");
+    }
+    markCurrent();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (input.value.trim()) {
+        commitWord(input.value.trim());
+        input.value = "";
+        markCurrent();
+      }
+    }
+  });
+  ["paste", "drop"].forEach((ev) =>
+    input.addEventListener(ev, (e) => {
+      e.preventDefault();
+      pasteCount++;
+    })
+  );
+  box.addEventListener("copy", (e) => e.preventDefault());
+  box.addEventListener("click", () => input.focus());
+
   function start() {
     $("introCard").hidden = true;
     $("typingCard").hidden = false;
-    startedAt = Date.now();
-    paint();
+    markCurrent();
+    scrollToCurrent();
     input.focus();
-    tick();
   }
 
   async function finish(violation) {
@@ -129,6 +179,7 @@
     Guard.stop();
     input.disabled = true;
     $("finishBtn").disabled = true;
+    // Kata yang sedang diketik saat waktu habis tidak dihitung (belum dikunci)
     const s = stats();
 
     const req = fetch("/api/submit-typing", {
@@ -137,8 +188,8 @@
       keepalive: true,
       body: JSON.stringify({
         candidate_id: candidateId,
-        target,
-        typed: s.typed,
+        words: words.slice(0, typed.length),
+        typed_words: typed,
         elapsed_ms: startedAt ? s.elapsed : 0,
         paste_count: pasteCount,
         tab_switches: Guard.count(),
@@ -160,6 +211,7 @@
     $("resultCard").hidden = false;
     $("resWpm").textContent = s.wpm;
     $("resAcc").textContent = s.acc + "%";
+    $("resWords").textContent = s.correctWords + " kata benar · " + s.wrongWords + " kata salah";
     try {
       const res = await req;
       const data = await res.json().catch(() => ({}));
@@ -172,21 +224,9 @@
       $("resNote").textContent = "Hasil gagal tersimpan karena koneksi. Mengarahkan ke halaman akhir...";
     }
     sessionStorage.clear();
-    setTimeout(() => (window.location.href = "/done.html"), 3000);
+    setTimeout(() => (window.location.href = "/done.html"), 3500);
   }
 
-  // Cegah copy-paste / drag teks ke kolom ketik
-  ["paste", "drop"].forEach((ev) =>
-    input.addEventListener(ev, (e) => {
-      e.preventDefault();
-      pasteCount++;
-    })
-  );
-  targetEl.addEventListener("copy", (e) => e.preventDefault());
-  input.addEventListener("input", paint);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") e.preventDefault(); // teks satu paragraf
-  });
   $("startBtn").addEventListener("click", start);
   $("finishBtn").addEventListener("click", () => finish(false));
 

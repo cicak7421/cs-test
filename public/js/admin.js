@@ -214,7 +214,7 @@
         <div class="kv-row"><div class="k">Mulai</div><div>${fmtDate(c.started_at)}</div></div>
         <div class="kv-row"><div class="k">Tes pengetahuan dikirim</div><div>${fmtDate(c.knowledge_submitted_at)}${c.auto_submitted_knowledge ? " (otomatis, waktu habis)" : ""}</div></div>
         <div class="kv-row"><div class="k">Selesai</div><div>${fmtDate(c.completed_at)}${c.auto_submitted_complaint ? " (otomatis, waktu habis)" : ""}</div></div>
-        <div class="kv-row"><div class="k">Tes mengetik</div><div>${c.typing_submitted_at ? `${c.typing_wpm} WPM · akurasi ${c.typing_accuracy}% · ${c.typing_chars} karakter, ${c.typing_errors} salah · ${c.typing_seconds} detik` : "Belum / tidak dikerjakan"}</div></div>
+        <div class="kv-row"><div class="k">Tes mengetik</div><div>${c.typing_submitted_at ? `${c.typing_wpm} WPM · akurasi ${c.typing_accuracy}% · ${c.typing_chars} karakter diketik, ${c.typing_errors} kata salah · ${c.typing_seconds} detik` : "Belum / tidak dikerjakan"}</div></div>
         <div class="kv-row"><div class="k">Integritas</div><div>${c.tab_switches ?? 0}x keluar halaman (1x = peringatan, 2x = tes diakhiri) · ${c.paste_count ?? 0}x paste di esai · ${c.typing_paste_count ?? 0}x coba paste di tes mengetik ${fl.length ? '<span class="flag">⚑ perlu dicek</span>' : ""}</div></div></div>
 
       <div class="panel-card"><h3 style="font-size:16px;margin-bottom:6px">Jawaban tes pengetahuan</h3>`;
