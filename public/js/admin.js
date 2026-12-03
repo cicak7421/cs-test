@@ -131,7 +131,7 @@
     const label = ids.length === 1 ? `data tes ${names[0]}` : `${ids.length} data tes (${names.slice(0, 5).join(", ")}${names.length > 5 ? ", ..." : ""})`;
     if (!confirm(`Hapus ${label}?\n\nJawaban, transkrip chat, dan hasil tes mengetik ikut terhapus. Tidak bisa dibatalkan.`)) return false;
     try {
-      const r = await api("/api/admin/delete", { method: "POST", body: JSON.stringify({ candidate_ids: ids }) });
+      const r = await api("/api/admin/update", { method: "POST", body: JSON.stringify({ action: "delete", candidate_ids: ids }) });
       ids.forEach((id) => selected.delete(id));
       await load();
       showError("");

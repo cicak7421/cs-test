@@ -1,18 +1,40 @@
 // api/admin/update.js
-// POST { candidate_id, decision?, hr_notes? } -> ubah keputusan seleksi & catatan HR
+// POST { candidate_id, decision?, hr_notes? }     -> ubah keputusan seleksi & catatan HR
+// POST { action: "delete", candidate_ids: [...] } -> hapus data tes kandidat. Jawaban,
+//      sesi simulasi, dan transkrip ikut terhapus (ON DELETE CASCADE). Tidak bisa dibatalkan.
+// (Hapus digabung di sini karena paket Vercel Hobby maksimal 12 serverless function.)
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
 const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
 
 const DECISIONS = ["new", "shortlist", "interview", "hired", "rejected"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function deleteCandidates(body, res) {
+  const ids = (Array.isArray(body.candidate_ids) ? body.candidate_ids : [body.candidate_id])
+    .filter((id) => typeof id === "string" && UUID.test(id))
+    .slice(0, 200);
+  if (!ids.length) return res.status(400).json({ error: "Pilih minimal satu kandidat." });
+
+  const { data, error } = await getSupabaseAdmin()
+    .from(T.CANDIDATES)
+    .delete()
+    .in("id", ids)
+    .select("id");
+  if (error) throw error;
+  return res.status(200).json({ deleted: (data || []).length });
+}
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!requireAdmin(req, res)) return;
 
   try {
-    const { candidate_id, decision, hr_notes } = req.body || {};
+    const body = req.body || {};
+    if (body.action === "delete") return await deleteCandidates(body, res);
+
+    const { candidate_id, decision, hr_notes } = body;
     if (!candidate_id) return res.status(400).json({ error: "candidate_id wajib diisi." });
 
     const patch = {};
