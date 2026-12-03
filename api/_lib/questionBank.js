@@ -21,6 +21,12 @@ const QUESTION_BANK = [
   { id: "mc-16", type: "multiple_choice", correctIndex: 1 },
   { id: "mc-17", type: "multiple_choice", correctIndex: 1 },
   { id: "mc-18", type: "multiple_choice", correctIndex: 1 },
+  { id: "mc-19", type: "multiple_choice", correctIndex: 0 },
+  { id: "mc-20", type: "multiple_choice", correctIndex: 2 },
+  { id: "mc-21", type: "multiple_choice", correctIndex: 3 },
+  { id: "mc-22", type: "multiple_choice", correctIndex: 0 },
+  { id: "mc-23", type: "multiple_choice", correctIndex: 2 },
+  { id: "mc-24", type: "multiple_choice", correctIndex: 0 },
 
   // Tes fokus/ketelitian: correctAnswer "same" kalau pairA === pairB, "different" kalau tidak.
   // Harus tetap sinkron dengan pairA/pairB di public/js/questions.js.
@@ -32,6 +38,10 @@ const QUESTION_BANK = [
   { id: "fc-06", type: "focus_match", correctAnswer: "different" },
   { id: "fc-07", type: "focus_match", correctAnswer: "same" },
   { id: "fc-08", type: "focus_match", correctAnswer: "different" },
+  { id: "fc-09", type: "focus_match", correctAnswer: "same" },
+  { id: "fc-10", type: "focus_match", correctAnswer: "different" },
+  { id: "fc-11", type: "focus_match", correctAnswer: "different" },
+  { id: "fc-12", type: "focus_match", correctAnswer: "same" },
 
   { id: "es-01", type: "essay" },
   { id: "es-02", type: "essay" },

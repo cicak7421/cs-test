@@ -25,12 +25,13 @@
   const responses = {}; // question_id -> answer value
 
   // ---------- Integritas: catat pindah tab & paste ----------
-  let tabSwitches = 0;
+  // Keluar halaman pertama = peringatan, kedua = tes diakhiri (lihat guard.js).
   let pasteCount = 0;
-  Guard.start(() => {
-    if (submitted) return;
-    tabSwitches = 1;
-    terminateTest();
+  Guard.start({
+    onTerminate: () => {
+      if (submitted) return;
+      terminateTest();
+    },
   });
 
   // ---------- Progres ----------
@@ -67,7 +68,14 @@
     block.appendChild(textEl);
 
     if (q.type === "multiple_choice") {
-      q.options.forEach((opt, optIdx) => {
+      // Urutan pilihan diacak per kandidat; value tetap index asli untuk penilaian.
+      const order = q.options.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      order.forEach((optIdx) => {
+        const opt = q.options[optIdx];
         const row = document.createElement("label");
         row.className = "option-row";
         row.innerHTML = `
@@ -178,7 +186,7 @@
         answers: buildAnswers(),
         auto_submitted: true,
         terminate: true,
-        tab_switches: tabSwitches,
+        tab_switches: Guard.count(),
         paste_count: pasteCount,
       }),
     }).catch(() => {});
@@ -211,7 +219,7 @@
               candidate_id: candidateId,
               answers,
               auto_submitted: autoSubmitted,
-              tab_switches: tabSwitches,
+              tab_switches: Guard.count(),
               paste_count: pasteCount,
             }),
           });

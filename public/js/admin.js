@@ -28,11 +28,14 @@
     if (total >= 50) return ["Dipertimbangkan", "badge-mid"];
     return ["Kurang sesuai", "badge-low"];
   }
+  const typing = (c) => c.typing_wpm == null ? '<span class="muted">—</span>' : `<b>${c.typing_wpm}</b> <span class="muted" style="font-size:12px">WPM · ${c.typing_accuracy}%</span>`;
   const bar = (v) => v == null ? '<span class="muted">—</span>' : `<div class="scorebar"><b>${v}</b><div><i style="width:${v}%"></i></div></div>`;
   const flags = (c) => {
     const f = [];
-    if (c.tab_switches >= 1) f.push(`Keluar halaman ${c.tab_switches}x (tes diakhiri otomatis)`);
+    if (c.tab_switches >= 2) f.push(`Keluar halaman ${c.tab_switches}x (tes diakhiri otomatis)`);
+    else if (c.tab_switches === 1) f.push("Keluar halaman 1x (diberi peringatan)");
     if (c.paste_count >= 2) f.push(`Paste ${c.paste_count}x`);
+    if (c.typing_paste_count >= 1) f.push(`Coba paste di tes mengetik ${c.typing_paste_count}x`);
     return f;
   };
 
@@ -77,7 +80,7 @@
     renderStats();
     const { rankMap } = ranked();
     const rows = filtered();
-    if (!rows.length) { tableBody.innerHTML = `<tr><td colspan="8" class="muted" style="padding:24px">Belum ada kandidat yang cocok dengan filter ini.</td></tr>`; return; }
+    if (!rows.length) { tableBody.innerHTML = `<tr><td colspan="9" class="muted" style="padding:24px">Belum ada kandidat yang cocok dengan filter ini.</td></tr>`; return; }
     tableBody.innerHTML = rows.map((c) => {
       const r = rankMap.get(c.id);
       const [tt, tc] = tier(c.total_score);
@@ -87,7 +90,7 @@
         <td>${r ? `<div class="rank ${r <= 3 ? "r" + r : ""}">${r}</div>` : '<span class="muted">—</span>'}</td>
         <td><div style="font-weight:700">${esc(c.name)}</div><div class="muted" style="font-size:12px">${esc(c.email)}</div>
           <span class="badge ${sc}" style="margin-top:4px">${st}</span>${fl.length ? ` <span class="flag">⚑ ${fl.join(", ")}</span>` : ""}</td>
-        <td>${bar(objPct(c))}</td><td>${bar(c.essay_score)}</td><td>${bar(c.complaint_score)}</td>
+        <td>${bar(objPct(c))}</td><td>${bar(c.essay_score)}</td><td>${bar(c.complaint_score)}</td><td style="white-space:nowrap">${typing(c)}</td>
         <td>${c.total_score != null ? `<b style="font-size:18px">${c.total_score}</b>` : '<span class="muted">—</span>'}</td>
         <td><span class="badge ${tc}">${tt}</span></td>
         <td><span class="badge badge-none">${DECISION[c.decision || "new"]}</span></td></tr>`;
@@ -123,7 +126,8 @@
           <div class="mini-scores" style="margin-top:10px">
             <div><b>${objPct(c) ?? "—"}</b><small>Pilihan ganda</small></div>
             <div><b>${c.essay_score ?? "—"}</b><small>Esai</small></div>
-            <div><b>${c.complaint_score ?? "—"}</b><small>Simulasi</small></div></div></div></div>
+            <div><b>${c.complaint_score ?? "—"}</b><small>Simulasi</small></div>
+            <div><b>${c.typing_wpm ?? "—"}</b><small>Ngetik (WPM)</small></div></div></div></div>
         ${c.status === "completed" ? `<button class="btn btn-primary btn-sm btn-block" id="evalBtn" style="margin-top:14px">${c.evaluated_at ? "Nilai ulang dengan AI" : "Nilai dengan AI"}</button>` : `<p class="muted" style="margin:12px 0 0;font-size:13px">Penilaian AI tersedia setelah kandidat menyelesaikan seluruh tes.</p>`}
       </div>`;
 
@@ -144,7 +148,8 @@
         <div class="kv-row"><div class="k">Mulai</div><div>${fmtDate(c.started_at)}</div></div>
         <div class="kv-row"><div class="k">Tes pengetahuan dikirim</div><div>${fmtDate(c.knowledge_submitted_at)}${c.auto_submitted_knowledge ? " (otomatis, waktu habis)" : ""}</div></div>
         <div class="kv-row"><div class="k">Selesai</div><div>${fmtDate(c.completed_at)}${c.auto_submitted_complaint ? " (otomatis, waktu habis)" : ""}</div></div>
-        <div class="kv-row"><div class="k">Integritas</div><div>${c.tab_switches ?? 0}x keluar halaman (tes langsung diakhiri) · ${c.paste_count ?? 0}x paste di esai ${fl.length ? '<span class="flag">⚑ perlu dicek</span>' : ""}</div></div></div>
+        <div class="kv-row"><div class="k">Tes mengetik</div><div>${c.typing_submitted_at ? `${c.typing_wpm} WPM · akurasi ${c.typing_accuracy}% · ${c.typing_chars} karakter, ${c.typing_errors} salah · ${c.typing_seconds} detik` : "Belum / tidak dikerjakan"}</div></div>
+        <div class="kv-row"><div class="k">Integritas</div><div>${c.tab_switches ?? 0}x keluar halaman (1x = peringatan, 2x = tes diakhiri) · ${c.paste_count ?? 0}x paste di esai · ${c.typing_paste_count ?? 0}x coba paste di tes mengetik ${fl.length ? '<span class="flag">⚑ perlu dicek</span>' : ""}</div></div></div>
 
       <div class="panel-card"><h3 style="font-size:16px;margin-bottom:6px">Jawaban tes pengetahuan</h3>`;
 
@@ -210,8 +215,8 @@
 
   $("exportBtn").onclick = () => {
     const { rankMap } = ranked();
-    const head = ["Peringkat", "Nama", "Email", "WhatsApp", "Pilihan ganda", "Esai", "Simulasi", "Skor akhir", "Rekomendasi", "Keputusan", "Pindah tab", "Paste", "Waktu mulai"];
-    const rows = filtered().map((c) => [rankMap.get(c.id) || "", c.name, c.email, c.phone || "", objPct(c) ?? "", c.essay_score ?? "", c.complaint_score ?? "", c.total_score ?? "", tier(c.total_score)[0], DECISION[c.decision || "new"], c.tab_switches ?? 0, c.paste_count ?? 0, fmtDate(c.started_at)]);
+    const head = ["Peringkat", "Nama", "Email", "WhatsApp", "Pilihan ganda", "Esai", "Simulasi", "Skor akhir", "Ngetik (WPM)", "Akurasi ngetik (%)", "Rekomendasi", "Keputusan", "Pindah tab", "Paste", "Waktu mulai"];
+    const rows = filtered().map((c) => [rankMap.get(c.id) || "", c.name, c.email, c.phone || "", objPct(c) ?? "", c.essay_score ?? "", c.complaint_score ?? "", c.total_score ?? "", c.typing_wpm ?? "", c.typing_accuracy ?? "", tier(c.total_score)[0], DECISION[c.decision || "new"], c.tab_switches ?? 0, c.paste_count ?? 0, fmtDate(c.started_at)]);
     const csv = [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));

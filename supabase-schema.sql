@@ -95,6 +95,15 @@ alter table cs_test_answers enable row level security;
 alter table cs_complaint_simulations enable row level security;
 alter table cs_complaint_messages enable row level security;
 
+-- Tes kecepatan mengetik (tahap terakhir). Aman dijalankan berulang.
+alter table cs_candidates add column if not exists typing_wpm int;
+alter table cs_candidates add column if not exists typing_accuracy int;
+alter table cs_candidates add column if not exists typing_chars int;
+alter table cs_candidates add column if not exists typing_errors int;
+alter table cs_candidates add column if not exists typing_seconds int;
+alter table cs_candidates add column if not exists typing_paste_count int not null default 0;
+alter table cs_candidates add column if not exists typing_submitted_at timestamptz;
+
 -- =========================================================
 -- Role terbatas cs_app
 -- Database ini dipakai bareng BagusBag. Server cs-test TIDAK memakai

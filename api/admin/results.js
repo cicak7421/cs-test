@@ -32,12 +32,12 @@ module.exports = async (req, res) => {
     const msg = String((err && err.message) || "");
     const code = String((err && err.code) || "");
     let hint = "";
-    if (/SUPABASE_URL|SERVICE_ROLE_KEY.*belum/i.test(msg)) {
-      hint = "Env SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY belum terpasang di Vercel.";
+    if (/SUPABASE_URL.*belum/i.test(msg)) {
+      hint = "Env SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_CS_JWT belum terpasang di Vercel.";
     } else if (/fetch failed|ENOTFOUND|invalid url/i.test(msg)) {
       hint = "SUPABASE_URL salah atau tidak bisa dijangkau.";
     } else if (/invalid api key|jwt/i.test(msg) || code === "PGRST301") {
-      hint = "SUPABASE_SERVICE_ROLE_KEY salah. Pakai service_role key, bukan anon key.";
+      hint = "Kunci Supabase salah. Cek SUPABASE_ANON_KEY dan SUPABASE_CS_JWT (harus JWT role cs_app, diawali eyJ).";
     } else if (code === "42P01" || code === "PGRST205" || /could not find the table|does not exist/i.test(msg)) {
       hint = "Tabel belum dibuat. Jalankan supabase-schema.sql di Supabase SQL Editor.";
     } else if (code === "PGRST204" || code === "42703") {

@@ -37,8 +37,9 @@ module.exports = async (req, res) => {
     // Shopee & TikTok Shop, jadi skenario simulasi tetap random dari keduanya.
     const platform = "both";
 
-    // Satu timer 15 menit untuk seluruh soal (pengetahuan + simulasi komplain).
-    const totalLimit = parseInt(process.env.TOTAL_TIME_LIMIT_MINUTES || "15", 10);
+    // Satu timer 20 menit untuk seluruh soal (pengetahuan + simulasi komplain).
+    // Tes mengetik di akhir punya timer sendiri (60 detik).
+    const totalLimit = parseInt(process.env.TOTAL_TIME_LIMIT_MINUTES || "20", 10);
     const knowledgeLimit = totalLimit;
     const complaintLimit = totalLimit;
 

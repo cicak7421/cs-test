@@ -6,10 +6,11 @@
 // dengan question id yang SAMA persis (dan urutan correctIndex yang sesuai).
 
 const TEST_CONFIG = {
-  totalTimeLimitMinutes: 15, // satu timer untuk SEMUA soal (pengetahuan + simulasi komplain)
-  knowledgeTimeLimitMinutes: 15,
+  totalTimeLimitMinutes: 20, // satu timer untuk SEMUA soal (pengetahuan + simulasi komplain)
+  knowledgeTimeLimitMinutes: 20,
   maxComplaintExchanges: 5, // maksimal jumlah balasan AI customer per simulasi
   minComplaintExchanges: 3, // minimal jumlah balasan CS sebelum boleh "Selesaikan Test"
+  typingDurationSeconds: 60, // tes kecepatan mengetik di akhir (timer terpisah)
 };
 
 const QUESTION_BANK = [
@@ -214,6 +215,73 @@ const QUESTION_BANK = [
     ],
   },
 
+  {
+    id: "mc-19",
+    type: "multiple_choice",
+    text: "Pembeli bilang paketnya diterima dalam keadaan kosong (isi hilang). Bukti apa yang paling kuat untuk diminta CS sebelum proses klaim?",
+    options: [
+      "Video unboxing dari paket masih tersegel sampai dibuka, plus foto label/resi",
+      "Cukup pernyataan pembeli lewat chat",
+      "Screenshot saldo rekening pembeli",
+      "Foto KTP pembeli",
+    ],
+  },
+  {
+    id: "mc-20",
+    type: "multiple_choice",
+    text: "Pembeli menawar harga lewat chat dan minta diskon di luar promo yang berlaku. Respons CS yang paling tepat?",
+    options: [
+      "Langsung memberi diskon besar supaya pembeli senang",
+      "Marah karena pembeli terus menawar",
+      "Menjelaskan dengan sopan bahwa harga mengikuti yang tertera, lalu infokan promo/voucher resmi yang sedang berlaku",
+      "Menyuruh pembeli transfer langsung ke rekening pribadi supaya lebih murah",
+    ],
+  },
+  {
+    id: "mc-21",
+    type: "multiple_choice",
+    text: "Ada chat yang mengaku dari 'pihak Shopee/TikTok' dan meminta kode OTP akun toko untuk 'verifikasi'. Apa yang harus dilakukan CS?",
+    options: [
+      "Memberikan kode OTP karena pihak marketplace yang meminta",
+      "Memberikan setengah kode saja",
+      "Meneruskan kode ke rekan kerja supaya mereka yang memutuskan",
+      "Tidak memberikan OTP ke siapa pun, laporkan ke atasan karena ini modus penipuan",
+    ],
+  },
+  {
+    id: "mc-22",
+    type: "multiple_choice",
+    text: "Stok produk di etalase tertulis tersedia, tapi ternyata di gudang habis setelah pembeli membayar. Langkah CS yang paling tepat?",
+    options: [
+      "Segera hubungi pembeli, minta maaf, jelaskan kondisinya, dan tawarkan opsi (tunggu restock, ganti varian, atau batal dengan dana kembali)",
+      "Diam saja sampai pesanan batal otomatis",
+      "Mengirim barang lain tanpa konfirmasi pembeli",
+      "Menyuruh pembeli membatalkan sendiri tanpa penjelasan",
+    ],
+  },
+  {
+    id: "mc-23",
+    type: "multiple_choice",
+    text: "Pembeli bertanya hal teknis produk yang CS belum tahu jawabannya. Sikap yang paling tepat?",
+    options: [
+      "Mengarang jawaban supaya terlihat paham",
+      "Tidak membalas chat tersebut",
+      "Jujur bahwa akan dicek dulu ke tim produk, beri perkiraan waktu, lalu kabari kembali dengan jawaban yang benar",
+      "Menyuruh pembeli mencari sendiri di internet",
+    ],
+  },
+  {
+    id: "mc-24",
+    type: "multiple_choice",
+    text: "Pembeli sudah lama tidak membalas setelah CS memberi solusi. Apa yang sebaiknya dilakukan?",
+    options: [
+      "Kirim follow-up singkat yang sopan untuk memastikan masalah sudah beres, lalu tutup tiket jika tetap tidak ada respons",
+      "Spam pesan berkali-kali sampai pembeli membalas",
+      "Langsung menghapus riwayat chat",
+      "Memberi rating buruk ke pembeli",
+    ],
+  },
+
   // ---------- TES FOKUS / KETELITIAN (cocokkan dua deret) ----------
   // Tipe ini menguji ketelitian kandidat membandingkan dua deret angka/kode,
   // skill yang relevan untuk mencocokkan nomor resi, nomor pesanan, dsb.
@@ -272,6 +340,35 @@ const QUESTION_BANK = [
     text: "Perhatikan dua deret berikut. Apakah keduanya SAMA PERSIS atau BERBEDA?",
     pairA: "081234567890",
     pairB: "081234657890",
+  },
+
+  {
+    id: "fc-09",
+    type: "focus_match",
+    text: "Perhatikan dua deret berikut. Apakah keduanya SAMA PERSIS atau BERBEDA?",
+    pairA: "JX4829301556ID",
+    pairB: "JX4829301556ID",
+  },
+  {
+    id: "fc-10",
+    type: "focus_match",
+    text: "Perhatikan dua deret berikut. Apakah keduanya SAMA PERSIS atau BERBEDA?",
+    pairA: "260312QKB7XW4M",
+    pairB: "260312QKB7WX4M",
+  },
+  {
+    id: "fc-11",
+    type: "focus_match",
+    text: "Perhatikan dua deret berikut. Apakah keduanya SAMA PERSIS atau BERBEDA?",
+    pairA: "Rp1.284.500",
+    pairB: "Rp1.248.500",
+  },
+  {
+    id: "fc-12",
+    type: "focus_match",
+    text: "Perhatikan dua deret berikut. Apakah keduanya SAMA PERSIS atau BERBEDA?",
+    pairA: "Jl. Mangga Dua Raya No. 18B",
+    pairB: "Jl. Mangga Dua Raya No. 18B",
   },
 
   // ---------- ESSAY / SKENARIO TERTULIS ----------

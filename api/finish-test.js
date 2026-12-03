@@ -1,5 +1,5 @@
 // api/finish-test.js
-// POST { candidate_id, auto_submitted }
+// POST { candidate_id, auto_submitted, violation, tab_switches }
 // -> menandai seluruh sesi test (knowledge + complaint simulation) selesai
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { candidate_id, auto_submitted, violation } = req.body || {};
+    const { candidate_id, auto_submitted, violation, tab_switches } = req.body || {};
     if (!candidate_id) {
       return res.status(400).json({ error: "candidate_id wajib diisi." });
     }
@@ -24,14 +24,17 @@ module.exports = async (req, res) => {
       auto_submitted_complaint: !!auto_submitted,
     };
 
-    // Kandidat keluar halaman saat simulasi: catat 1x pindah tab
-    if (violation) {
+    // Catat jumlah keluar halaman (peringatan + pelanggaran). Ambil nilai terbesar
+    // antara yang tersimpan, yang dikirim browser, dan +1 jika tes diakhiri.
+    {
       const { data: cur } = await supabase
         .from(T.CANDIDATES)
         .select("tab_switches")
         .eq("id", candidate_id)
         .single();
-      update.tab_switches = Math.min(((cur && cur.tab_switches) || 0) + 1, 999);
+      const stored = (cur && cur.tab_switches) || 0;
+      const sent = parseInt(tab_switches, 10) || 0;
+      update.tab_switches = Math.min(Math.max(stored, sent, violation ? stored + 1 : 0), 999);
     }
 
     const { error } = await supabase

@@ -2,7 +2,7 @@
 
 (function () {
   const candidateId = sessionStorage.getItem("candidate_id");
-  // Waktu 15 menit berlaku untuk seluruh soal, dihitung sejak tes dimulai.
+  // Waktu total (default 20 menit) berlaku untuk seluruh soal, dihitung sejak tes dimulai.
   const startedAtStr = sessionStorage.getItem("started_at");
   const limitMinutes = parseInt(
     sessionStorage.getItem("knowledge_time_limit_minutes") ||
@@ -42,11 +42,11 @@
     if (ended || agentTurns >= minExchanges) {
       finishBtn.disabled = false;
       finishHint.textContent = ended
-        ? "Percakapan sudah mencapai batas maksimal — kamu bisa menyelesaikan test."
-        : "Kamu sudah bisa menyelesaikan test, atau lanjutkan membalas dulu jika mau.";
+        ? "Percakapan sudah mencapai batas maksimal — kamu bisa lanjut ke tes mengetik."
+        : "Kamu sudah bisa lanjut ke tes mengetik, atau lanjutkan membalas dulu jika mau.";
     } else {
       finishBtn.disabled = true;
-      finishHint.textContent = `Balas minimal ${minExchanges}x dulu sebelum bisa menyelesaikan test (saat ini: ${agentTurns}/${minExchanges}).`;
+      finishHint.textContent = `Balas minimal ${minExchanges}x dulu sebelum bisa lanjut (saat ini: ${agentTurns}/${minExchanges}).`;
     }
   }
 
@@ -152,7 +152,7 @@
       if (data.conversation_ended) {
         ended = true;
         errorBox.innerHTML = `<div class="error-box" style="border-color:var(--teal); color:var(--teal-deep); background:rgba(47,111,107,0.08);">
-          Percakapan simulasi sudah mencapai batas maksimal. Klik "Selesaikan Test" untuk lanjut.
+          Percakapan simulasi sudah mencapai batas maksimal. Klik "Lanjut ke tes mengetik" untuk lanjut.
         </div>`;
       } else {
         replyInput.disabled = false;
@@ -186,6 +186,7 @@
         candidate_id: candidateId,
         auto_submitted: autoSubmitted,
         violation: !!violation,
+        tab_switches: Guard.count(),
       }),
     }).catch(() => {
       // lanjut saja walau gagal, jangan buat kandidat stuck
@@ -197,14 +198,21 @@
       await req;
     }
 
-    sessionStorage.clear();
-    window.location.href = violation ? "/done.html?r=violation" : "/done.html";
+    if (violation) {
+      sessionStorage.clear();
+      window.location.href = "/done.html?r=violation";
+      return;
+    }
+    // Lanjut ke tahap terakhir: tes kecepatan mengetik (timer sendiri).
+    window.location.href = "/typing.html";
   }
 
-  // ---------- Keluar halaman: tes langsung diakhiri ----------
-  Guard.start(() => {
-    if (finished) return;
-    doFinish(true, true);
+  // ---------- Keluar halaman: peringatan dulu, kedua kali tes diakhiri ----------
+  Guard.start({
+    onTerminate: () => {
+      if (finished) return;
+      doFinish(true, true);
+    },
   });
 
   sendBtn.addEventListener("click", sendReply);

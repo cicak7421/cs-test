@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tes Mengetik — PT Tre Joy Ease Indonesia</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="logo">TJ</div><div>PT Tre Joy Ease Indonesia<small>Recruitment Center</small></div></div>
+  <div class="topbar-note">Tahap 3 dari 3 · Tes Mengetik</div>
+</div>
+<div class="shell">
+  <div class="ticket-strip">
+    <div>
+      <div class="ticket-no" id="ticketNo">Sesi #------</div>
+      <div class="ticket-label" id="liveStats">Kecepatan & ketelitian mengetik</div>
+    </div>
+    <div class="ticket-right" id="timerBox">
+      <div class="timer-value" id="timerValue">01:00</div>
+      <div class="timer-caption">Sisa waktu</div>
+    </div>
+  </div>
+  <div id="errorBox"></div>
+
+  <div class="card" id="introCard">
+    <span class="eyebrow">Tahap terakhir</span>
+    <h2 style="font-size:24px;margin-bottom:10px">Tes kecepatan mengetik</h2>
+    <p class="muted">Ketik ulang teks yang muncul secepat dan seteliti mungkin. Waktu <b id="durLabel">60 detik</b> mulai berjalan saat kamu menekan tombol mulai.</p>
+    <ul class="typing-rules">
+      <li>Huruf besar/kecil, spasi, dan tanda baca harus sama persis.</li>
+      <li>Huruf yang salah ditandai merah. Kamu boleh menghapus (Backspace) untuk memperbaikinya.</li>
+      <li>Copy-paste tidak bisa dipakai dan tercatat.</li>
+      <li>Jangan pindah tab atau minimize. Aturan peringatan tetap berlaku.</li>
+    </ul>
+    <button class="btn btn-primary btn-block" id="startBtn">Mulai tes mengetik</button>
+  </div>
+
+  <div class="card" id="typingCard" hidden>
+    <div class="typing-target" id="targetText" aria-label="Teks yang harus diketik"></div>
+    <label for="typingInput" class="sr-only">Ketik teks di atas</label>
+    <textarea id="typingInput" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Mulai ketik di sini..."></textarea>
+    <div class="typing-meta"><span id="wpmLive">0 WPM</span><span id="accLive">Akurasi 100%</span></div>
+    <button class="btn btn-dark btn-block" id="finishBtn" style="margin-top:14px">Selesai</button>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <span class="eyebrow">Hasil tes mengetik</span>
+    <div class="typing-result">
+      <div><b id="resWpm">0</b><small>kata per menit</small></div>
+      <div><b id="resAcc">0%</b><small>akurasi</small></div>
+    </div>
+    <p class="muted" id="resNote" style="text-align:center">Menyimpan hasil...</p>
+  </div>
+</div>
+<script src="/js/questions.js"></script>
+<script src="/js/guard.js"></script>
+<script src="/js/typing.js"></script>
+</body>
+</html>
