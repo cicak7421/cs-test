@@ -13,47 +13,32 @@
   <div class="topbar-note">Lowongan Customer Service</div>
 </div>
 
-<main class="hero">
-  <section>
+<main class="hero landing">
+  <section class="landing-left">
     <span class="eyebrow">Seleksi Customer Service Shopee &amp; TikTok Shop</span>
     <h1>Tunjukkan caramu menenangkan pelanggan yang sedang kesal.</h1>
-    <p class="lead">Tes online yang bisa dikerjakan dari HP atau laptop. Kami menilai ketelitian, pemahaman kebijakan marketplace, cara kamu membalas chat pelanggan, dan kecepatan mengetik.</p>
+    <p class="lead">Tes online dari HP atau laptop: <b>20 menit</b> untuk soal dan simulasi chat, lalu <b>1 menit</b> tes mengetik. Kami menilai ketelitian, pemahaman kebijakan marketplace, cara membalas pelanggan, dan kecepatan mengetik.</p>
 
-    <div class="facts">
-      <div class="fact"><b>20 menit</b><small>Soal + simulasi</small></div>
-      <div class="fact"><b>42 soal</b><small>Pilihan ganda, ketelitian, esai</small></div>
-      <div class="fact"><b>1 menit</b><small>Tes mengetik</small></div>
-      <div class="fact"><b>Online</b><small>Dari HP atau laptop</small></div>
-    </div>
-
-    <p class="section-title">Alur tes</p>
-    <ul class="stages">
-      <li><span class="ic">1</span><div><b>Tes pengetahuan</b><span class="muted">Pilihan ganda, tes ketelitian angka/resi, dan esai singkat.</span></div></li>
-      <li><span class="ic">2</span><div><b>Simulasi komplain</b><span class="muted">Balas pelanggan yang diperankan AI, seperti chat sungguhan.</span></div></li>
-      <li><span class="ic">3</span><div><b>Tes mengetik</b><span class="muted">Ketik ulang kalimat acak secepat dan seteliti mungkin dalam 60 detik.</span></div></li>
-      <li><span class="ic">4</span><div><b>Ditinjau tim HR</b><span class="muted">Kandidat terbaik kami hubungi lewat WhatsApp atau email.</span></div></li>
-    </ul>
+    <ol class="steps">
+      <li><span class="ic">1</span><b>Tes pengetahuan</b><small>42 soal: pilihan ganda, ketelitian, esai</small></li>
+      <li><span class="ic">2</span><b>Simulasi komplain</b><small>Balas chat pelanggan yang diperankan AI</small></li>
+      <li><span class="ic">3</span><b>Tes mengetik</b><small>60 detik, waktunya terpisah</small></li>
+      <li><span class="ic">4</span><b>Ditinjau HR</b><small>Kandidat terbaik dihubungi via WhatsApp</small></li>
+    </ol>
 
     <div class="rules">
-      <b>Aturan tes, mohon dibaca</b>
+      <b>Aturan tes</b>
       <ul>
-        <li>Waktu 20 menit berlaku untuk tes pengetahuan dan simulasi komplain, dan terus berjalan. Tes mengetik punya waktu sendiri, 60 detik.</li>
-        <li>Jangan pindah tab, klik ke jendela atau aplikasi lain, minimize browser, atau menutup halaman tes.</li>
-        <li>Pertama kali terdeteksi keluar halaman, kamu mendapat <b style="display:inline;color:inherit">1 kali peringatan</b>. Kedua kalinya, tes langsung diakhiri otomatis dan jawaban yang sudah terisi dikirim apa adanya.</li>
+        <li>Jangan pindah tab, klik ke jendela/aplikasi lain, minimize, atau menutup halaman. Pertama kali: <b class="inline">1x peringatan</b>. Kedua kali: tes diakhiri otomatis.</li>
+        <li>Waktu terus berjalan dan jawaban terkirim otomatis saat waktu habis.</li>
         <li>Tes hanya bisa diikuti satu kali per email.</li>
       </ul>
-    </div>
-
-    <div class="chat-peek" aria-hidden="true">
-      <div class="bar"><i></i> Contoh percakapan simulasi</div>
-      <div class="bubble c">Paketnya udah 6 hari belum sampai! Statusnya cuma "dikirim" terus!</div>
-      <div class="bubble a">Mohon maaf atas ketidaknyamanannya, Kak. Boleh kirim nomor pesanannya? Saya cek posisi paketnya sekarang.</div>
     </div>
   </section>
 
   <section class="card form-card">
     <h3>Daftar dan mulai tes</h3>
-    <p class="muted form-note">Isi data diri, lalu timer langsung berjalan. Pastikan kamu punya waktu sekitar 25 menit tanpa gangguan.</p>
+    <p class="muted form-note">Timer langsung berjalan setelah kamu menekan tombol mulai.</p>
     <div id="errorBox"></div>
     <form id="startForm">
       <label for="name">Nama lengkap</label>
@@ -64,18 +49,17 @@
       <input type="tel" id="phone" required placeholder="08xxxxxxxxxx" autocomplete="tel" />
       <label class="check-row">
         <input type="checkbox" id="agree" required />
-        <span>Saya setuju jawaban dan transkrip simulasi saya disimpan dan ditinjau tim HR PT Tre Joy Ease Indonesia untuk keperluan seleksi.</span>
+        <span>Saya setuju jawaban dan transkrip simulasi saya disimpan dan ditinjau tim HR untuk keperluan seleksi.</span>
       </label>
       <label class="check-row">
         <input type="checkbox" id="agreeRules" required />
-        <span>Saya sudah membaca aturan tes dan paham tes akan diakhiri otomatis jika saya keluar halaman untuk kedua kalinya.</span>
+        <span>Saya sudah membaca aturan tes di samping.</span>
       </label>
-      <button type="submit" class="btn btn-primary btn-block" id="submitBtn" style="margin-top:20px">Mulai tes sekarang</button>
-      <p class="form-foot">Data kamu hanya dipakai untuk proses rekrutmen.</p>
+      <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Mulai tes sekarang</button>
+      <p class="form-foot">Data kamu hanya dipakai untuk proses rekrutmen PT Tre Joy Ease Indonesia.</p>
     </form>
   </section>
 </main>
-<footer class="site-foot">© PT Tre Joy Ease Indonesia · Recruitment Center</footer>
 
 <script>
 document.getElementById("startForm").addEventListener("submit", async (e) => {
