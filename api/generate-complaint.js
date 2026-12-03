@@ -4,6 +4,7 @@
 //    dari persona customer Shopee/TikTok Shop yang komplain, simpan sebagai pesan pertama.
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
+const T = require("./_lib/tables");
 const { callGroqWithRouter } = require("./_lib/groqRouter");
 
 const TOPICS = [
@@ -43,7 +44,7 @@ module.exports = async (req, res) => {
     const supabase = getSupabaseAdmin();
 
     const { data: candidate, error: candErr } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .select("id, platform_focus")
       .eq("id", candidate_id)
       .single();
@@ -72,7 +73,7 @@ JANGAN menyelesaikan masalahmu sendiri, JANGAN berperan sebagai CS, dan JANGAN g
     );
 
     const { data: sim, error: simErr } = await supabase
-      .from("complaint_simulations")
+      .from(T.SIMULATIONS)
       .insert({
         candidate_id,
         platform: chosen.platform,
@@ -84,7 +85,7 @@ JANGAN menyelesaikan masalahmu sendiri, JANGAN berperan sebagai CS, dan JANGAN g
 
     if (simErr) throw simErr;
 
-    const { error: msgErr } = await supabase.from("complaint_messages").insert({
+    const { error: msgErr } = await supabase.from(T.MESSAGES).insert({
       simulation_id: sim.id,
       role: "ai_customer",
       message: text,

@@ -3,6 +3,7 @@
 // -> detail lengkap kandidat: jawaban MC+essay, dan transkrip simulasi komplain
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
+const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
 
 module.exports = async (req, res) => {
@@ -21,7 +22,7 @@ module.exports = async (req, res) => {
     const supabase = getSupabaseAdmin();
 
     const { data: candidate, error: candErr } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .select("*")
       .eq("id", candidate_id)
       .single();
@@ -30,14 +31,14 @@ module.exports = async (req, res) => {
     }
 
     const { data: answers, error: ansErr } = await supabase
-      .from("test_answers")
+      .from(T.TEST_ANSWERS)
       .select("question_id, question_type, question_text, answer, correct_answer, is_correct, created_at")
       .eq("candidate_id", candidate_id)
       .order("created_at", { ascending: true });
     if (ansErr) throw ansErr;
 
     const { data: simulations, error: simErr } = await supabase
-      .from("complaint_simulations")
+      .from(T.SIMULATIONS)
       .select("id, platform, scenario_topic, persona, created_at")
       .eq("candidate_id", candidate_id)
       .order("created_at", { ascending: true });
@@ -47,7 +48,7 @@ module.exports = async (req, res) => {
     if (simulations.length > 0) {
       const simIds = simulations.map((s) => s.id);
       const { data: messages, error: msgErr } = await supabase
-        .from("complaint_messages")
+        .from(T.MESSAGES)
         .select("simulation_id, role, message, created_at")
         .in("simulation_id", simIds)
         .order("created_at", { ascending: true });

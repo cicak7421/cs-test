@@ -2,6 +2,7 @@
 // GET (Authorization: Bearer <ADMIN_API_TOKEN>) -> daftar semua kandidat + ringkasan hasil
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
+const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
 
 module.exports = async (req, res) => {
@@ -17,7 +18,7 @@ module.exports = async (req, res) => {
     // select("*") supaya tidak gagal kalau ada kolom yang belum dibuat di database;
     // field yang belum ada otomatis kosong di panel admin.
     const { data, error } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
     } else if (code === "42P01" || code === "PGRST205" || /could not find the table|does not exist/i.test(msg)) {
       hint = "Tabel belum dibuat. Jalankan supabase-schema.sql di Supabase SQL Editor.";
     } else if (code === "PGRST204" || code === "42703") {
-      hint = "Kolom tabel candidates belum lengkap. Jalankan ulang supabase-schema.sql.";
+      hint = "Kolom tabel cs_candidates belum lengkap. Jalankan ulang supabase-schema.sql.";
     }
     return res.status(500).json({
       error: "Gagal mengambil data kandidat." + (hint ? ` (${hint})` : ""),

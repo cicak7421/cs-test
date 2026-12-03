@@ -3,6 +3,7 @@
 // -> menyimpan semua jawaban, menghitung skor MC otomatis, update status kandidat
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
+const T = require("./_lib/tables");
 const { getQuestionMeta } = require("./_lib/questionBank");
 
 module.exports = async (req, res) => {
@@ -21,7 +22,7 @@ module.exports = async (req, res) => {
 
     // Pastikan kandidat ada & belum submit knowledge test dua kali
     const { data: candidate, error: findErr } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .select("id, status")
       .eq("id", candidate_id)
       .single();
@@ -70,11 +71,11 @@ module.exports = async (req, res) => {
       };
     });
 
-    const { error: insertErr } = await supabase.from("test_answers").insert(rows);
+    const { error: insertErr } = await supabase.from(T.TEST_ANSWERS).insert(rows);
     if (insertErr) throw insertErr;
 
     const { error: updateErr } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .update({
         // terminate = kandidat keluar halaman: sesi langsung selesai, simulasi dilewati
         status: terminate ? "completed" : "knowledge_done",

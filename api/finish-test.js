@@ -3,6 +3,7 @@
 // -> menandai seluruh sesi test (knowledge + complaint simulation) selesai
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
+const T = require("./_lib/tables");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -26,7 +27,7 @@ module.exports = async (req, res) => {
     // Kandidat keluar halaman saat simulasi: catat 1x pindah tab
     if (violation) {
       const { data: cur } = await supabase
-        .from("candidates")
+        .from(T.CANDIDATES)
         .select("tab_switches")
         .eq("id", candidate_id)
         .single();
@@ -34,7 +35,7 @@ module.exports = async (req, res) => {
     }
 
     const { error } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .update(update)
       .eq("id", candidate_id);
 

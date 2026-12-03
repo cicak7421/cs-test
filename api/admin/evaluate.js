@@ -5,6 +5,7 @@
 //    Skor akhir = objektif 30% + esai 30% + simulasi komplain 40%.
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
+const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
 const { callGroqWithRouter } = require("../_lib/groqRouter");
 const { objectivePercent, computeTotal } = require("../_lib/scoring");
@@ -37,22 +38,22 @@ module.exports = async (req, res) => {
     const supabase = getSupabaseAdmin();
 
     const { data: candidate, error: cErr } = await supabase
-      .from("candidates").select("*").eq("id", candidate_id).single();
+      .from(T.CANDIDATES).select("*").eq("id", candidate_id).single();
     if (cErr || !candidate) return res.status(404).json({ error: "Kandidat tidak ditemukan." });
 
     const { data: answers } = await supabase
-      .from("test_answers").select("question_type, question_text, answer")
+      .from(T.TEST_ANSWERS).select("question_type, question_text, answer")
       .eq("candidate_id", candidate_id).eq("question_type", "essay");
 
     const { data: sims } = await supabase
-      .from("complaint_simulations").select("id, platform, scenario_topic, persona")
+      .from(T.SIMULATIONS).select("id, platform, scenario_topic, persona")
       .eq("candidate_id", candidate_id);
 
     let transcript = "";
     let agentMsgCount = 0;
     if (sims && sims.length) {
       const { data: msgs } = await supabase
-        .from("complaint_messages").select("simulation_id, role, message, created_at")
+        .from(T.MESSAGES).select("simulation_id, role, message, created_at")
         .in("simulation_id", sims.map((s) => s.id)).order("created_at", { ascending: true });
       transcript = (msgs || [])
         .map((m) => {
@@ -107,7 +108,7 @@ ${transcript || "(kandidat tidak melakukan simulasi)"}`;
     };
 
     const { error: uErr } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .update({
         essay_score: essayScore,
         complaint_score: complaintScore,

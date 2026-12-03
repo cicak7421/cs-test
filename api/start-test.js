@@ -3,6 +3,7 @@
 // -> membuat baris kandidat baru & mengembalikan candidate_id + waktu mulai + batas waktu
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
+const T = require("./_lib/tables");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -23,7 +24,7 @@ module.exports = async (req, res) => {
     {
       const sb = getSupabaseAdmin();
       const { data: dup } = await sb
-        .from("candidates")
+        .from(T.CANDIDATES)
         .select("id")
         .ilike("email", String(email).trim())
         .limit(1);
@@ -44,7 +45,7 @@ module.exports = async (req, res) => {
     const supabase = getSupabaseAdmin();
 
     const { data, error } = await supabase
-      .from("candidates")
+      .from(T.CANDIDATES)
       .insert({
         name: String(name).trim(),
         email: String(email).trim(),
@@ -81,7 +82,7 @@ module.exports = async (req, res) => {
     } else if (code === "42P01" || code === "PGRST205" || /could not find the table|does not exist/i.test(msg)) {
       hint = "Tabel belum dibuat. Jalankan supabase-schema.sql di Supabase SQL Editor.";
     } else if (code === "PGRST204" || code === "42703") {
-      hint = "Struktur tabel candidates tidak cocok dengan schema terbaru. Jalankan ulang supabase-schema.sql.";
+      hint = "Struktur tabel cs_candidates tidak cocok dengan schema terbaru. Jalankan ulang supabase-schema.sql.";
     }
 
     return res.status(500).json({

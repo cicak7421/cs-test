@@ -70,7 +70,7 @@ Vercel otomatis mendeteksi:
 ## Upgrade v2 (PT Tre Joy Ease Indonesia)
 
 **Wajib:** jalankan ulang `supabase-schema.sql` di Supabase SQL Editor (aman untuk data lama, hanya menambah kolom).
-Jika error pada `uniq_candidates_email`, berarti ada email ganda di data lama; hapus duplikatnya lalu jalankan ulang.
+Jika error pada `cs_uniq_candidates_email`, berarti ada email ganda di data lama; hapus duplikatnya lalu jalankan ulang.
 
 Fitur baru untuk mendapatkan kandidat CS terbaik:
 - **Skor akhir 0-100** = pilihan ganda & ketelitian 30% + esai 30% + simulasi komplain 40% (bobot di `api/_lib/scoring.js`).

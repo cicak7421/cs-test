@@ -2,6 +2,7 @@
 // POST { candidate_id, decision?, hr_notes? } -> ubah keputusan seleksi & catatan HR
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
+const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
 
 const DECISIONS = ["new", "shortlist", "interview", "hired", "rejected"];
@@ -22,7 +23,7 @@ module.exports = async (req, res) => {
     if (hr_notes !== undefined) patch.hr_notes = String(hr_notes).slice(0, 2000);
     if (Object.keys(patch).length === 0) return res.status(400).json({ error: "Tidak ada perubahan." });
 
-    const { error } = await getSupabaseAdmin().from("candidates").update(patch).eq("id", candidate_id);
+    const { error } = await getSupabaseAdmin().from(T.CANDIDATES).update(patch).eq("id", candidate_id);
     if (error) throw error;
     return res.status(200).json({ success: true });
   } catch (err) {

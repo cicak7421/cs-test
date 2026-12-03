@@ -4,6 +4,7 @@
 //    (dibatasi maksimal N putaran). Tidak ada penilaian/skor — cuma disimpan buat HR.
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
+const T = require("./_lib/tables");
 const { callGroqWithRouter } = require("./_lib/groqRouter");
 
 const MAX_EXCHANGES = parseInt(process.env.MAX_COMPLAINT_EXCHANGES || "5", 10);
@@ -22,7 +23,7 @@ module.exports = async (req, res) => {
     const supabase = getSupabaseAdmin();
 
     const { data: sim, error: simErr } = await supabase
-      .from("complaint_simulations")
+      .from(T.SIMULATIONS)
       .select("id, platform, scenario_topic, persona")
       .eq("id", simulation_id)
       .single();
@@ -32,7 +33,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: history, error: histErr } = await supabase
-      .from("complaint_messages")
+      .from(T.MESSAGES)
       .select("role, message, created_at")
       .eq("simulation_id", simulation_id)
       .order("created_at", { ascending: true });
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
     if (histErr) throw histErr;
 
     // Simpan balasan CS (agent) dulu
-    const { error: agentInsertErr } = await supabase.from("complaint_messages").insert({
+    const { error: agentInsertErr } = await supabase.from(T.MESSAGES).insert({
       simulation_id,
       role: "agent",
       message: String(message).trim(),
@@ -79,7 +80,7 @@ Balas SATU pesan singkat (1-4 kalimat) melanjutkan percakapan, dalam Bahasa Indo
       max_tokens: 200,
     });
 
-    const { error: aiInsertErr } = await supabase.from("complaint_messages").insert({
+    const { error: aiInsertErr } = await supabase.from(T.MESSAGES).insert({
       simulation_id,
       role: "ai_customer",
       message: text,
