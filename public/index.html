@@ -65,8 +65,8 @@
       email: document.getElementById("email").value.trim(),
       phone: document.getElementById("phone").value.trim(),
     };
-    const digits = payload.phone.replace(/D/g, "");
-    if (!/^(0|62)8d{7,12}$/.test(digits)) {
+    const digits = payload.phone.replace(/\D/g, "");
+    if (!/^(0|62)8\d{7,12}$/.test(digits)) {
       errorBox.textContent = "Nomor WhatsApp belum benar. Contoh: 081234567890.";
       errorBox.className = "error-box";
       return;
