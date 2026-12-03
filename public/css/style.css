@@ -234,4 +234,4 @@ textarea{min-height:110px;resize:vertical}
   .mini-scores{grid-template-columns:1fr 1fr}.kv-row{flex-direction:column;gap:0}.kv-row .k{width:auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:520px){.stages{grid-template-columns:1fr}.facts{gap:8px}.fact b{font-size:18px}}
+@media(max-width:520px){.topbar-note{display:none}.stages{grid-template-columns:1fr}.facts{gap:8px}.fact b{font-size:18px}}
