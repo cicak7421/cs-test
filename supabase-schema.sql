@@ -94,3 +94,24 @@ alter table cs_candidates enable row level security;
 alter table cs_test_answers enable row level security;
 alter table cs_complaint_simulations enable row level security;
 alter table cs_complaint_messages enable row level security;
+
+-- =========================================================
+-- Role terbatas cs_app
+-- Database ini dipakai bareng BagusBag. Server cs-test TIDAK memakai
+-- service_role key; ia login sebagai role cs_app (lewat JWT bertanda
+-- tangan JWT secret project) yang hanya bisa mengakses tabel cs_*.
+-- =========================================================
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'cs_app') then create role cs_app nologin noinherit; end if;
+end $$;
+grant cs_app to authenticator;
+grant usage on schema public to cs_app;
+grant select, insert, update, delete on public.cs_candidates, public.cs_test_answers, public.cs_complaint_simulations, public.cs_complaint_messages to cs_app;
+drop policy if exists cs_app_all on public.cs_candidates;
+create policy cs_app_all on public.cs_candidates for all to cs_app using (true) with check (true);
+drop policy if exists cs_app_all on public.cs_test_answers;
+create policy cs_app_all on public.cs_test_answers for all to cs_app using (true) with check (true);
+drop policy if exists cs_app_all on public.cs_complaint_simulations;
+create policy cs_app_all on public.cs_complaint_simulations for all to cs_app using (true) with check (true);
+drop policy if exists cs_app_all on public.cs_complaint_messages;
+create policy cs_app_all on public.cs_complaint_messages for all to cs_app using (true) with check (true);
