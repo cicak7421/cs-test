@@ -17,21 +17,12 @@
   <section class="landing-left">
     <span class="eyebrow">Seleksi Customer Service Shopee &amp; TikTok Shop</span>
     <h1>Tunjukkan caramu menenangkan pelanggan yang sedang kesal.</h1>
-    <p class="lead">Tes online dari HP atau laptop: <b>20 menit</b> untuk soal dan simulasi chat, lalu <b>1 menit</b> tes mengetik. Kami menilai ketelitian, pemahaman kebijakan marketplace, cara membalas pelanggan, dan kecepatan mengetik.</p>
-
-    <div class="rules">
-      <b>Aturan tes</b>
-      <ul>
-        <li>Jangan pindah tab, klik ke jendela/aplikasi lain, minimize, atau menutup halaman. Pertama kali: <b class="inline">1x peringatan</b>. Kedua kali: tes diakhiri otomatis.</li>
-        <li>Waktu terus berjalan dan jawaban terkirim otomatis saat waktu habis.</li>
-        <li>Tes hanya bisa diikuti satu kali per email.</li>
-      </ul>
-    </div>
+    <p class="lead">Tes online dari HP atau laptop, sekitar <b>22 menit</b>. Isi data diri dulu, lalu baca aturan tesnya sebelum timer dimulai. Kami menilai ketelitian, pemahaman kebijakan marketplace, cara kamu membalas chat pelanggan, dan kecepatan mengetik.</p>
   </section>
 
   <section class="card form-card">
-    <h3>Daftar dan mulai tes</h3>
-    <p class="muted form-note">Timer langsung berjalan setelah kamu menekan tombol mulai.</p>
+    <h3>Isi data diri</h3>
+    <p class="muted form-note">Timer belum berjalan. Setelah ini kamu membaca aturan tes dulu.</p>
     <div id="errorBox"></div>
     <form id="startForm">
       <label for="name">Nama lengkap</label>
@@ -44,45 +35,63 @@
         <input type="checkbox" id="agree" required />
         <span>Saya setuju jawaban dan transkrip simulasi saya disimpan dan ditinjau tim HR untuk keperluan seleksi.</span>
       </label>
-      <label class="check-row">
-        <input type="checkbox" id="agreeRules" required />
-        <span>Saya sudah membaca dan memahami aturan tes.</span>
-      </label>
-      <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Mulai tes sekarang</button>
+      <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Lanjut ke aturan tes →</button>
       <p class="form-foot">Data kamu hanya dipakai untuk proses rekrutmen PT Tre Joy Ease Indonesia.</p>
     </form>
   </section>
 </main>
 
 <script>
-document.getElementById("startForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById("submitBtn");
-  const errorBox = document.getElementById("errorBox");
-  errorBox.innerHTML = "";
-  btn.disabled = true;
-  btn.textContent = "Menyiapkan sesi tes...";
-  const payload = {
-    name: document.getElementById("name").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-  };
+(function () {
+  // Isi ulang form kalau kandidat kembali dari halaman aturan untuk mengubah data
   try {
-    const res = await fetch("/api/start-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Gagal memulai tes.");
-    sessionStorage.setItem("candidate_id", data.candidate_id);
-    sessionStorage.setItem("started_at", data.started_at);
-    sessionStorage.setItem("knowledge_time_limit_minutes", data.knowledge_time_limit_minutes);
-    sessionStorage.setItem("complaint_time_limit_minutes", data.complaint_time_limit_minutes);
-    window.location.href = "/test.html";
-  } catch (err) {
-    errorBox.textContent = err.message;
-    errorBox.className = "error-box";
-    btn.disabled = false;
-    btn.textContent = "Mulai tes sekarang";
-  }
-});
+    const reg = JSON.parse(sessionStorage.getItem("tj_reg") || "null");
+    if (reg) {
+      document.getElementById("name").value = reg.name || "";
+      document.getElementById("email").value = reg.email || "";
+      document.getElementById("phone").value = reg.phone || "";
+      document.getElementById("agree").checked = true;
+    }
+  } catch (e) {}
+
+  document.getElementById("startForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("errorBox");
+    errorBox.innerHTML = "";
+    errorBox.className = "";
+    const payload = {
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+    };
+    const digits = payload.phone.replace(/D/g, "");
+    if (!/^(0|62)8d{7,12}$/.test(digits)) {
+      errorBox.textContent = "Nomor WhatsApp belum benar. Contoh: 081234567890.";
+      errorBox.className = "error-box";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Memeriksa data...";
+    try {
+      // Cek email belum pernah dipakai, tanpa membuat sesi tes (timer belum jalan)
+      const res = await fetch("/api/start-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, check_only: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Data belum bisa diproses. Coba lagi.");
+      sessionStorage.setItem("tj_reg", JSON.stringify(payload));
+      window.location.href = "/aturan.html";
+    } catch (err) {
+      errorBox.textContent = err.message;
+      errorBox.className = "error-box";
+      btn.disabled = false;
+      btn.textContent = "Lanjut ke aturan tes →";
+    }
+  });
+})();
 </script>
 </body>
 </html>

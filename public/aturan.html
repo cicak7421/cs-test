@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aturan Tes — PT Tre Joy Ease Indonesia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%235B45F0'/><text x='50' y='66' font-size='46' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>TJ</text></svg>" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="logo">TJ</div><div>PT Tre Joy Ease Indonesia<small>Recruitment Center</small></div></div>
+  <div class="topbar-note">Sebelum mulai · Aturan tes</div>
+</div>
+
+<div class="shell rules-page">
+  <span class="eyebrow">Langkah terakhir sebelum tes</span>
+  <h1 class="rp-title">Halo, <span id="candName">kandidat</span>. Baca dulu ya sebelum mulai.</h1>
+  <p class="muted rp-sub">Timer <b>belum berjalan</b>. Waktu baru dihitung setelah kamu menekan tombol <b>Mulai tes</b> di bawah.</p>
+
+  <section class="card rp-card">
+    <h2>Susunan tes</h2>
+    <div class="rp-row">
+      <div class="rp-steps">
+        <div class="rp-stage"><span class="rp-num">1</span><div><b>Tes pengetahuan</b><small id="qSummary">42 soal: pilihan ganda, ketelitian, dan esai singkat</small></div></div>
+        <div class="rp-stage"><span class="rp-num">2</span><div><b>Simulasi komplain</b><small>Balas chat pelanggan yang diperankan AI, minimal 3 balasan</small></div></div>
+      </div>
+      <div class="rp-time"><b id="totalMin">20 menit</b><small>untuk tahap 1 + 2, satu timer yang terus berjalan</small></div>
+    </div>
+    <div class="rp-row">
+      <div class="rp-steps">
+        <div class="rp-stage"><span class="rp-num">3</span><div><b>Tes mengetik</b><small>Ketik ulang kata-kata acak secepat dan seteliti mungkin</small></div></div>
+      </div>
+      <div class="rp-time"><b id="typingSec">60 detik</b><small>timer terpisah, mulai saat kamu menekan tombolnya</small></div>
+    </div>
+  </section>
+
+  <section class="card rp-card">
+    <h2>Aturan selama tes</h2>
+    <ol class="rp-list">
+      <li><b>Tetap di halaman tes.</b> Jangan pindah tab, membuka atau mengklik jendela/aplikasi lain, minimize browser, menutup, atau me-refresh halaman.</li>
+      <li><b>Pelanggaran pertama:</b> muncul 1x peringatan dan tes tetap lanjut. <b>Pelanggaran kedua:</b> tes langsung diakhiri dan jawaban yang sudah terisi dikirim apa adanya.</li>
+      <li><b>Waktu habis</b> = jawaban yang sudah terisi otomatis terkirim dan kamu lanjut ke tahap berikutnya.</li>
+      <li><b>Copy-paste</b> tidak bisa dipakai di tes mengetik. Paste di jawaban esai tercatat dan ikut dinilai HR.</li>
+      <li><b>Kerjakan sendiri</b>, tanpa bantuan orang lain atau alat bantu AI.</li>
+      <li><b>Hanya 1 kali</b> per email. Tes yang sudah berakhir tidak bisa diulang.</li>
+    </ol>
+  </section>
+
+  <div class="rp-grid">
+    <section class="card rp-card">
+      <h2>Persiapan</h2>
+      <ul class="rp-list rp-bullets">
+        <li>Koneksi internet stabil dan baterai cukup.</li>
+        <li>Matikan notifikasi supaya tidak terpencet.</li>
+        <li>Cari tempat tenang, siapkan waktu ±25 menit tanpa gangguan.</li>
+      </ul>
+    </section>
+    <section class="card rp-card">
+      <h2>Ketentuan</h2>
+      <ul class="rp-list rp-bullets">
+        <li>Jawaban, transkrip chat, dan hasil tes mengetik disimpan untuk seleksi di PT Tre Joy Ease Indonesia.</li>
+        <li>Kandidat yang lolos dihubungi lewat WhatsApp atau email yang kamu daftarkan.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card rp-card rp-start">
+    <div id="errorBox"></div>
+    <label class="check-row">
+      <input type="checkbox" id="agreeRules" />
+      <span>Saya sudah membaca dan menyetujui aturan &amp; ketentuan di atas.</span>
+    </label>
+    <div class="rp-timer-note">⏱ Timer <b id="totalMin2">20 menit</b> langsung berjalan begitu kamu menekan <b>Mulai tes sekarang</b>.</div>
+    <div class="rp-actions">
+      <a href="/" class="btn btn-ghost" id="backBtn">← Ubah data diri</a>
+      <button class="btn btn-primary" id="startBtn" disabled>Mulai tes sekarang</button>
+    </div>
+  </section>
+</div>
+
+<script src="/js/questions.js"></script>
+<script>
+(function () {
+  let reg = null;
+  try { reg = JSON.parse(sessionStorage.getItem("tj_reg") || "null"); } catch (e) {}
+  if (!reg || !reg.name || !reg.email || !reg.phone) {
+    window.location.replace("/");
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $("candName").textContent = reg.name.split(" ")[0];
+
+  // Angka diambil dari konfigurasi soal supaya selalu sesuai
+  const count = (t) => QUESTION_BANK.filter((q) => q.type === t).length;
+  $("qSummary").textContent =
+    `${QUESTION_BANK.length} soal: ${count("multiple_choice")} pilihan ganda, ` +
+    `${count("focus_match")} tes ketelitian, ${count("essay")} esai singkat`;
+  const mins = TEST_CONFIG.totalTimeLimitMinutes || 20;
+  $("totalMin").textContent = mins + " menit";
+  $("totalMin2").textContent = mins + " menit";
+  $("typingSec").textContent = (TEST_CONFIG.typingDurationSeconds || 60) + " detik";
+
+  const agree = $("agreeRules");
+  const startBtn = $("startBtn");
+  const errorBox = $("errorBox");
+  agree.addEventListener("change", () => { startBtn.disabled = !agree.checked; });
+
+  startBtn.addEventListener("click", async () => {
+    if (!agree.checked) return;
+    errorBox.className = "";
+    errorBox.innerHTML = "";
+    startBtn.disabled = true;
+    startBtn.textContent = "Menyiapkan sesi tes...";
+    try {
+      const res = await fetch("/api/start-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: reg.name, email: reg.email, phone: reg.phone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Gagal memulai tes. Coba lagi.");
+      sessionStorage.removeItem("tj_reg");
+      sessionStorage.removeItem("tj_violations");
+      sessionStorage.setItem("candidate_id", data.candidate_id);
+      sessionStorage.setItem("started_at", data.started_at);
+      sessionStorage.setItem("knowledge_time_limit_minutes", data.knowledge_time_limit_minutes);
+      sessionStorage.setItem("complaint_time_limit_minutes", data.complaint_time_limit_minutes);
+      window.location.href = "/test.html";
+    } catch (err) {
+      errorBox.className = "error-box";
+      errorBox.innerHTML = "";
+      errorBox.append(err.message + " ");
+      const a = document.createElement("a");
+      a.href = "/";
+      a.textContent = "Ubah data diri";
+      a.style.fontWeight = "700";
+      errorBox.append(a);
+      startBtn.disabled = !agree.checked;
+      startBtn.textContent = "Mulai tes sekarang";
+    }
+  });
+})();
+</script>
+</body>
+</html>

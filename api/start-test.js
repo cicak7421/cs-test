@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { name, email, phone } = req.body || {};
+    const { name, email, phone, check_only } = req.body || {};
 
     if (!name || !email || !phone) {
       return res.status(400).json({ error: "Nama, email, dan nomor WhatsApp wajib diisi." });
@@ -31,6 +31,12 @@ module.exports = async (req, res) => {
       if (dup && dup.length > 0) {
         return res.status(409).json({ error: "Email ini sudah pernah dipakai mengikuti tes." });
       }
+    }
+
+    // Dipanggil dari homepage sebelum halaman aturan: hanya validasi, belum membuat sesi
+    // (timer baru berjalan setelah kandidat membaca aturan dan menekan "Mulai tes").
+    if (check_only) {
+      return res.status(200).json({ ok: true });
     }
 
     // Posisi & fokus platform dihapus dari form — test ini selalu untuk CS

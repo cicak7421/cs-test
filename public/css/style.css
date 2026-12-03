@@ -43,7 +43,7 @@ p{margin:0 0 12px}
 .eyebrow{display:inline-block;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:14px}
 
 /* ---------- Buttons & forms ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;padding:13px 22px;border-radius:14px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;padding:13px 22px;border-radius:14px;transition:transform .15s,box-shadow .15s,background .15s}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-primary{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 10px 24px -10px var(--brand)}
@@ -225,6 +225,42 @@ textarea{min-height:110px;resize:vertical}
 .landing .form-card input[type=text],.landing .form-card input[type=email],.landing .form-card input[type=tel]{padding:10px 13px}
 .landing .check-row{margin-top:clamp(8px,1.4vh,12px);font-size:13px}
 .landing #submitBtn{margin-top:clamp(12px,2vh,18px)}
+
+/* ---------- Halaman aturan tes ---------- */
+.rules-page{max-width:820px;padding-top:28px}
+.rp-title{font-size:clamp(24px,3.2vw,32px);margin-bottom:8px}
+.rp-sub{font-size:15px;margin-bottom:18px}
+.rp-sub b{color:var(--ink)}
+.rp-card{padding:20px 22px;margin-bottom:14px}
+.rp-card h2{font-size:16px;margin-bottom:12px}
+.rp-row{display:flex;gap:16px;align-items:stretch;justify-content:space-between}
+.rp-row+.rp-row{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.rp-steps{display:grid;gap:10px;flex:1}
+.rp-stage{display:flex;gap:12px;align-items:flex-start}
+.rp-stage b{display:block;color:var(--ink);font-size:14.5px}
+.rp-stage small{color:var(--soft);font-size:13px}
+.rp-num{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:14px}
+.rp-time{text-align:right;background:var(--bg);border-radius:12px;padding:10px 14px;width:200px;flex:0 0 200px;display:flex;flex-direction:column;justify-content:center}
+.rp-time b{display:block;color:var(--ink);font-size:18px;line-height:1.2}
+.rp-time small{color:var(--soft);font-size:12px;line-height:1.35;display:block}
+.rp-list{margin:0;padding-left:20px;color:var(--text);font-size:14.5px}
+.rp-list li{margin-bottom:8px;padding-left:2px}
+.rp-list li:last-child{margin-bottom:0}
+.rp-list b{color:var(--ink)}
+.rp-bullets{color:var(--soft);font-size:14px}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rp-grid .rp-card{margin-bottom:14px}
+.rp-start{border-color:#D9D2FF}
+.rp-start .check-row{margin-top:0;font-size:14.5px;color:var(--ink)}
+.rp-timer-note{margin:14px 0;background:var(--amber-soft);color:#7A4E00;border-radius:12px;padding:10px 14px;font-size:14px}
+.rp-timer-note b{color:#5C3A00}
+.rp-actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.rp-actions .btn-primary{flex:1;min-width:220px}
+@media(max-width:640px){
+  .rp-grid{grid-template-columns:1fr}
+  .rp-row{flex-direction:column;gap:10px}.rp-time{width:auto;flex:none;text-align:left}
+  .rp-actions{flex-direction:column-reverse}.rp-actions .btn{width:100%}
+}
 
 /* ---------- Peringatan keluar halaman ---------- */
 .guard-overlay{position:fixed;inset:0;z-index:100;background:rgba(20,22,59,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
