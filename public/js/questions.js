@@ -20,10 +20,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Seorang pembeli komplain barang belum sampai padahal status resi sudah 'Terkirim'. Langkah pertama yang paling tepat adalah?",
     options: [
-      "Langsung menyalahkan kurir dan menutup chat",
-      "Minta pembeli cek ulang di rumah/tetangga/satpam, lalu bantu lacak resi secara detail",
-      "Menyuruh pembeli mengajukan refund tanpa penjelasan",
-      "Mengabaikan chat sampai pembeli komplain lagi",
+      "Minta pembeli menunggu 1x24 jam karena status kurir biasanya terlambat update",
+      "Minta pembeli cek ke tetangga/satpam, lalu bantu lacak detail resinya",
+      "Langsung ajukan klaim paket hilang ke kurir dan janjikan kirim ulang hari ini",
+      "Jelaskan bahwa status Terkirim berarti paket sudah sah diterima pembeli",
     ],
   },
   {
@@ -31,10 +31,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Dalam kebijakan umum marketplace (Shopee/TikTok Shop), Garansi/Perlindungan pembeli pada dasarnya berfungsi untuk?",
     options: [
-      "Menjamin harga termurah di pasar",
-      "Melindungi dana pembeli sampai pesanan diterima/dikonfirmasi sesuai, sebagai penengah jika terjadi sengketa",
-      "Menggantikan tugas customer service toko sepenuhnya",
-      "Memberi diskon otomatis ke semua pembeli",
+      "Menjamin pembeli mendapat harga termurah dibanding toko lain di platform",
+      "Menahan dana pembeli sampai pesanan dikonfirmasi, jadi penengah saat sengketa",
+      "Mengganti semua barang rusak tanpa perlu bukti dari pembeli maupun penjual",
+      "Memberi kompensasi otomatis ke pembeli setiap kali pengiriman terlambat",
     ],
   },
   {
@@ -42,10 +42,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli menulis pesan dengan huruf kapital semua dan nada marah karena barang rusak. Respons pembuka yang paling tepat dari CS adalah?",
     options: [
-      "Membalas dengan nada yang sama tegasnya",
-      "Minta maaf atas ketidaknyamanannya, akui masalahnya, lalu minta bukti foto/video untuk proses lebih lanjut",
-      "Menyalahkan pembeli karena kurang hati-hati",
-      "Diam saja sampai pembeli tenang sendiri",
+      "Balas dengan tegas dan minta pembeli menulis dengan sopan sebelum dibantu",
+      "Minta maaf, akui masalahnya, lalu minta foto/video bukti kerusakan",
+      "Langsung tawarkan refund penuh supaya pembeli cepat tenang tanpa cek bukti",
+      "Jelaskan bahwa barang sudah dicek sebelum dikirim, jadi rusaknya dari kurir",
     ],
   },
   {
@@ -53,10 +53,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Kapan sebaiknya sebuah keluhan pembeli dieskalasi ke tim/atasan (bukan diselesaikan sendiri oleh CS baru)?",
     options: [
-      "Setiap kali ada pertanyaan produk sederhana",
-      "Ketika kasus melibatkan potensi kerugian besar, indikasi penipuan, atau di luar wewenang/kebijakan yang diketahui CS",
-      "Tidak pernah, semua kasus wajib diselesaikan sendiri walau tidak yakin",
-      "Hanya jika pembeli memberi rating bintang 5",
+      "Setiap kali pembeli memakai nada tinggi atau huruf kapital di chat",
+      "Saat ada potensi kerugian besar, indikasi penipuan, atau di luar wewenang CS",
+      "Setelah CS sudah membalas lebih dari tiga kali tapi pembeli belum puas",
+      "Hanya jika pembeli secara langsung meminta bicara dengan atasan toko",
     ],
   },
   {
@@ -64,10 +64,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli minta COD (Cash on Delivery) dibatalkan setelah paket sudah dikirim oleh kurir. Sikap CS yang tepat?",
     options: [
-      "Menjelaskan status pesanan, kebijakan pembatalan COD yang berlaku, dan opsi yang tersedia (mis. tolak paket saat kurir datang) secara sopan",
-      "Bilang tidak bisa dan menutup chat",
-      "Menyalahkan pembeli karena berubah pikiran",
-      "Mengabaikan permintaan tersebut",
+      "Jelaskan status & kebijakan COD, termasuk opsi menolak paket saat kurir tiba",
+      "Batalkan pesanan di sistem lalu minta kurir mengembalikan paket ke gudang",
+      "Sarankan pembeli tetap terima paket lalu ajukan retur agar tidak kena sanksi",
+      "Jelaskan COD tidak bisa dibatalkan, lalu tetap minta pembeli membayar ke kurir",
     ],
   },
   {
@@ -75,10 +75,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Apa perbedaan mendasar antara 'refund' dan 'retur' dalam konteks umum belanja online?",
     options: [
-      "Keduanya sama persis",
-      "Refund = pengembalian dana, retur = pengembalian barang fisik ke penjual (biasanya syarat sebelum refund penuh diproses)",
-      "Refund hanya berlaku untuk barang elektronik",
-      "Retur hanya bisa dilakukan lewat telepon",
+      "Refund untuk barang rusak, retur untuk barang yang salah ukuran atau warna",
+      "Refund = pengembalian dana, retur = pengembalian barang ke penjual",
+      "Refund diproses oleh marketplace, sedangkan retur diproses oleh pihak kurir",
+      "Keduanya sama, hanya istilah berbeda antara Shopee dan TikTok Shop",
     ],
   },
   {
@@ -86,10 +86,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli menuduh toko melakukan penipuan di chat publik/rating produk. Respons yang paling profesional?",
     options: [
-      "Membalas dengan emosi dan menyalahkan balik pembeli di kolom publik",
-      "Tetap tenang, jawab secara faktual dan sopan di ruang publik, lalu ajak lanjut diskusi detail lewat chat pribadi/tiket resmi",
-      "Menghapus/menyembunyikan komentar tanpa menjawab",
-      "Tidak merespons sama sekali",
+      "Balas di kolom publik dengan bukti lengkap transaksi dan data pembeli tersebut",
+      "Jawab tenang dan faktual di publik, lalu ajak lanjut lewat chat pribadi",
+      "Minta tim menyembunyikan komentar itu dulu, baru hubungi pembeli lewat chat",
+      "Tidak perlu dibalas di publik, cukup kirim permintaan maaf lewat chat pribadi",
     ],
   },
   {
@@ -97,10 +97,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Manakah informasi yang WAJIB diverifikasi CS sebelum memproses refund/kompensasi?",
     options: [
-      "Warna favorit pembeli",
-      "Nomor pesanan, bukti (foto/video) sesuai kebijakan, dan kesesuaian dengan status pesanan di sistem",
-      "Jumlah pengikut media sosial pembeli",
-      "Alamat email pribadi CS",
+      "Nama lengkap, alamat rumah, dan nomor KTP pembeli sesuai identitas resmi",
+      "Nomor pesanan, bukti foto/video, dan kecocokan dengan status di sistem",
+      "Riwayat belanja pembeli dan berapa kali ia pernah komplain sebelumnya",
+      "Rating yang diberikan pembeli dan apakah ulasannya sudah ditulis di toko",
     ],
   },
   {
@@ -108,10 +108,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Target waktu respons (response time) yang cepat di live chat marketplace penting terutama karena?",
     options: [
-      "Hanya untuk mengejar bonus internal",
-      "Memengaruhi metrik performa toko (mis. tingkat respons chat) dan kepuasan/kepercayaan pembeli",
-      "Tidak ada pengaruhnya sama sekali",
-      "Hanya berlaku di hari besar",
+      "Supaya chat bisa ditutup cepat dan jumlah tiket per hari terlihat banyak",
+      "Memengaruhi metrik performa toko serta kepuasan dan kepercayaan pembeli",
+      "Karena marketplace memotong saldo toko setiap kali chat telat dibalas",
+      "Karena pembeli otomatis dapat voucher kalau chat tidak dibalas 5 menit",
     ],
   },
   {
@@ -119,10 +119,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli salah memasukkan alamat pengiriman dan pesanan sudah diproses toko. Tindakan CS yang tepat?",
     options: [
-      "Membiarkan saja karena bukan tanggung jawab CS",
-      "Segera cek apakah pesanan masih bisa diubah/dibatalkan sesuai batas waktu sistem, dan informasikan opsi yang realistis ke pembeli",
-      "Menyalahkan pembeli tanpa memberi solusi",
-      "Meminta pembeli menghubungi kurir sendiri tanpa bantuan apa pun",
+      "Minta pembeli menunggu paket sampai lalu ubah alamatnya langsung ke kurir",
+      "Cek apakah pesanan masih bisa diubah/dibatalkan, lalu jelaskan opsinya",
+      "Langsung ubah alamat di label pengiriman tanpa perlu cek status pesanan",
+      "Jelaskan alamat tidak bisa diubah, jadi pesanan tetap dikirim seperti semula",
     ],
   },
   {
@@ -130,10 +130,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Dalam SOP layanan pelanggan, apa fungsi utama mencatat/mengklasifikasikan setiap tiket komplain (mis. 'barang rusak', 'salah kirim', 'keterlambatan')?",
     options: [
-      "Hanya formalitas administrasi tanpa manfaat",
-      "Memudahkan analisis pola masalah berulang untuk perbaikan operasional dan pelaporan ke manajemen",
-      "Supaya CS terlihat sibuk",
-      "Untuk mempersulit proses refund",
+      "Sebagai dasar menentukan bonus CS yang paling banyak menutup tiket",
+      "Agar pola masalah berulang terlihat untuk perbaikan dan laporan manajemen",
+      "Supaya pembeli yang sering komplain bisa ditandai dan diblokir otomatis",
+      "Untuk memenuhi syarat audit marketplace yang wajib setiap akhir bulan",
     ],
   },
   {
@@ -141,10 +141,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli TikTok Shop komplain lewat kolom komentar video live bahwa pesanannya belum diproses. Prioritas tindakan CS?",
     options: [
-      "Balas di kolom komentar dengan detail lengkap termasuk nomor HP pembeli",
-      "Balas singkat secara sopan, arahkan ke chat/DM resmi untuk verifikasi & penyelesaian lebih lanjut agar data pribadi tetap aman",
-      "Menghapus komentar tersebut tanpa tindak lanjut",
-      "Mengabaikan karena live sedang berlangsung",
+      "Balas lengkap di komentar live supaya penonton lain lihat tokonya responsif",
+      "Balas singkat dan sopan, lalu arahkan ke chat resmi untuk dicek lebih lanjut",
+      "Minta host live langsung membacakan status pesanan pembeli tersebut",
+      "Hapus komentarnya agar live tidak terganggu, lalu cari pembelinya nanti",
     ],
   },
 
@@ -153,10 +153,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli Shopee mengeluh nomor resi yang diberikan tidak valid saat dicek di aplikasi kurir. Langkah CS yang paling tepat?",
     options: [
-      "Bilang itu bukan urusan toko dan menyuruh pembeli menghubungi kurir sendiri",
-      "Cek ulang nomor resi di sistem toko, pastikan tidak ada salah ketik/salah paste, lalu konfirmasi ulang ke pembeli",
-      "Mengirim resi baru secara asal tanpa mengecek dulu",
-      "Mengabaikan pesan sampai pembeli komplain lagi ke pihak marketplace",
+      "Minta pembeli menunggu 1x24 jam karena resi memang butuh waktu untuk aktif",
+      "Cek ulang resi di sistem, pastikan tidak salah ketik, lalu konfirmasi ulang",
+      "Langsung buatkan resi baru dan kirim ulang barangnya ke pembeli hari ini",
+      "Sarankan pembeli cek di aplikasi kurir lain karena mungkin beda ekspedisi",
     ],
   },
   {
@@ -164,10 +164,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Apa yang sebaiknya TIDAK dilakukan CS saat menjawab chat pelanggan yang sedang emosi?",
     options: [
-      "Menggunakan bahasa sopan dan tetap tenang",
-      "Menggunakan kata-kata yang menyalahkan atau meremehkan keluhan pelanggan",
-      "Meminta maaf atas ketidaknyamanan yang dialami",
-      "Menawarkan solusi konkret sesuai kebijakan toko",
+      "Meminta maaf atas ketidaknyamanan yang sedang dialami pelanggan",
+      "Memakai kata-kata yang menyalahkan atau meremehkan keluhan",
+      "Menawarkan solusi konkret sesuai kebijakan yang berlaku",
+      "Mengonfirmasi ulang detail masalah sebelum memberi solusi",
     ],
   },
   {
@@ -175,10 +175,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli bertanya status pesanan yang masih 'Diproses' padahal sudah 3 hari, dan CS sendiri belum tahu penyebabnya. Sikap paling tepat?",
     options: [
-      "Berbohong bilang barang sudah dikirim supaya pembeli tenang",
-      "Jujur bahwa sedang dicek ke bagian gudang/pengiriman, beri estimasi waktu update, dan follow up sesuai janji",
-      "Tidak membalas sampai statusnya berubah sendiri",
-      "Menyuruh pembeli membatalkan pesanan saja",
+      "Bilang barang sudah dikirim supaya pembeli tenang, sambil cek ke gudang",
+      "Jujur sedang dicek ke gudang, beri estimasi update, lalu follow up",
+      "Sarankan pembeli batalkan pesanan agar dana segera kembali ke rekening",
+      "Jelaskan pesanan diproses berurutan, jadi pembeli cukup menunggu saja",
     ],
   },
   {
@@ -186,10 +186,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Dalam menangani banyak chat sekaligus di jam sibuk, prioritas penanganan yang paling wajar adalah?",
     options: [
-      "Asal urut siapa yang paling ramai membalas",
-      "Dahulukan kasus yang lebih mendesak/berisiko (mis. dugaan penipuan, pesanan mau lewat batas waktu) tanpa mengabaikan chat lain terlalu lama",
-      "Hanya membalas pembeli dengan rating tinggi",
-      "Menutup semua chat dan menjawab besok",
+      "Jawab sesuai urutan masuk, siapa yang chat duluan dibalas duluan",
+      "Dahulukan kasus mendesak/berisiko tanpa membiarkan chat lain terlalu lama",
+      "Dahulukan pembeli yang belanjanya paling besar atau pelanggan langganan",
+      "Kirim balasan template ke semua chat dulu, baru dijawab detail satu-satu",
     ],
   },
   {
@@ -197,10 +197,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli minta data pribadi CS (nomor WhatsApp pribadi/alamat rumah) di luar sistem resmi toko. Respons yang tepat?",
     options: [
-      "Langsung memberikan karena ingin membantu lebih cepat",
-      "Menolak dengan sopan dan menjelaskan bahwa komunikasi tetap dilakukan lewat chat/aplikasi resmi demi keamanan kedua pihak",
-      "Memblokir pembeli tanpa penjelasan",
-      "Memberikan nomor rekan kerja lain sebagai gantinya",
+      "Berikan nomor pribadi asal pembeli janji tidak menyebarkannya ke orang lain",
+      "Tolak dengan sopan dan jelaskan komunikasi tetap lewat chat resmi toko",
+      "Berikan nomor kantor atasan supaya pembeli merasa ditangani lebih serius",
+      "Abaikan permintaan itu dan lanjutkan membahas masalah pesanannya saja",
     ],
   },
   {
@@ -208,10 +208,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Apa tujuan utama CS mengonfirmasi ulang (misal membacakan kembali) detail komplain pembeli sebelum memproses solusi?",
     options: [
-      "Membuang-buang waktu percakapan",
-      "Memastikan tidak ada kesalahpahaman soal masalah/data sebelum solusi diproses, sehingga mengurangi risiko salah tindak",
-      "Supaya terlihat sibuk di depan atasan",
-      "Tidak ada tujuannya, hanya basa-basi",
+      "Supaya percakapan terlihat panjang dan sesuai standar durasi layanan",
+      "Memastikan tidak ada salah paham soal masalah/data sebelum solusi diproses",
+      "Agar pembeli sadar kesalahannya sendiri sebelum CS memberi penjelasan",
+      "Untuk mengulur waktu sambil menunggu jawaban dari tim gudang",
     ],
   },
 
@@ -220,10 +220,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli bilang paketnya diterima dalam keadaan kosong (isi hilang). Bukti apa yang paling kuat untuk diminta CS sebelum proses klaim?",
     options: [
-      "Video unboxing dari paket masih tersegel sampai dibuka, plus foto label/resi",
-      "Cukup pernyataan pembeli lewat chat",
-      "Screenshot saldo rekening pembeli",
-      "Foto KTP pembeli",
+      "Video unboxing dari paket masih tersegel, plus foto label resinya",
+      "Foto isi paket setelah dibuka, ditambah foto barang di atas timbangan",
+      "Screenshot halaman pesanan yang menunjukkan status sudah diterima",
+      "Pernyataan tertulis pembeli yang disertai foto KTP sebagai jaminan",
     ],
   },
   {
@@ -231,10 +231,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli menawar harga lewat chat dan minta diskon di luar promo yang berlaku. Respons CS yang paling tepat?",
     options: [
-      "Langsung memberi diskon besar supaya pembeli senang",
-      "Marah karena pembeli terus menawar",
-      "Menjelaskan dengan sopan bahwa harga mengikuti yang tertera, lalu infokan promo/voucher resmi yang sedang berlaku",
-      "Menyuruh pembeli transfer langsung ke rekening pribadi supaya lebih murah",
+      "Beri diskon kecil di luar promo supaya pembeli tidak jadi pindah toko",
+      "Tolak dengan tegas dan jelaskan bahwa toko tidak melayani tawar-menawar",
+      "Jelaskan sopan bahwa harga sesuai tertera, lalu infokan promo yang ada",
+      "Janjikan diskon di pembelian berikutnya asal pembeli checkout sekarang",
     ],
   },
   {
@@ -242,10 +242,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Ada chat yang mengaku dari 'pihak Shopee/TikTok' dan meminta kode OTP akun toko untuk 'verifikasi'. Apa yang harus dilakukan CS?",
     options: [
-      "Memberikan kode OTP karena pihak marketplace yang meminta",
-      "Memberikan setengah kode saja",
-      "Meneruskan kode ke rekan kerja supaya mereka yang memutuskan",
-      "Tidak memberikan OTP ke siapa pun, laporkan ke atasan karena ini modus penipuan",
+      "Berikan OTP karena chat itu memakai logo, nama, dan centang resmi marketplace",
+      "Minta bukti identitas pengirim dulu, baru berikan kode OTP-nya",
+      "Teruskan kode ke pemilik toko agar beliau yang memberikan langsung",
+      "Jangan berikan OTP ke siapa pun dan laporkan ke atasan sebagai penipuan",
     ],
   },
   {
@@ -253,10 +253,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Stok produk di etalase tertulis tersedia, tapi ternyata di gudang habis setelah pembeli membayar. Langkah CS yang paling tepat?",
     options: [
-      "Segera hubungi pembeli, minta maaf, jelaskan kondisinya, dan tawarkan opsi (tunggu restock, ganti varian, atau batal dengan dana kembali)",
-      "Diam saja sampai pesanan batal otomatis",
-      "Mengirim barang lain tanpa konfirmasi pembeli",
-      "Menyuruh pembeli membatalkan sendiri tanpa penjelasan",
+      "Hubungi pembeli, minta maaf, tawarkan tunggu restock, ganti varian, atau batal",
+      "Kirim varian lain yang paling mirip tanpa konfirmasi agar pesanan tidak telat dikirim",
+      "Biarkan pesanan batal otomatis oleh sistem supaya dana kembali sendiri",
+      "Tunggu restock diam-diam lalu kirim begitu barang datang ke gudang",
     ],
   },
   {
@@ -264,10 +264,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli bertanya hal teknis produk yang CS belum tahu jawabannya. Sikap yang paling tepat?",
     options: [
-      "Mengarang jawaban supaya terlihat paham",
-      "Tidak membalas chat tersebut",
-      "Jujur bahwa akan dicek dulu ke tim produk, beri perkiraan waktu, lalu kabari kembali dengan jawaban yang benar",
-      "Menyuruh pembeli mencari sendiri di internet",
+      "Jawab sesuai perkiraan dulu supaya pembeli tidak menunggu terlalu lama",
+      "Arahkan pembeli membaca deskripsi produk karena semua info sudah ada di sana",
+      "Jujur akan dicek ke tim produk, beri perkiraan waktu, lalu kabari lagi",
+      "Sarankan pembeli menghubungi pabrik atau brand resminya secara langsung",
     ],
   },
   {
@@ -275,10 +275,10 @@ const QUESTION_BANK = [
     type: "multiple_choice",
     text: "Pembeli sudah lama tidak membalas setelah CS memberi solusi. Apa yang sebaiknya dilakukan?",
     options: [
-      "Kirim follow-up singkat yang sopan untuk memastikan masalah sudah beres, lalu tutup tiket jika tetap tidak ada respons",
-      "Spam pesan berkali-kali sampai pembeli membalas",
-      "Langsung menghapus riwayat chat",
-      "Memberi rating buruk ke pembeli",
+      "Kirim follow-up singkat yang sopan, lalu tutup tiket jika tetap tidak dibalas",
+      "Tutup tiket langsung karena pembeli yang diam berarti masalahnya sudah beres",
+      "Kirim pesan ulang tiap jam sampai pembeli membalas agar tiket tidak menggantung",
+      "Tandai pembeli sebagai tidak responsif dan abaikan jika ia chat lagi nanti",
     ],
   },
 
