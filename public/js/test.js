@@ -160,12 +160,21 @@
   tick();
 
   function buildAnswers() {
-    return QUESTION_BANK.map((q) => ({
-      question_id: q.id,
-      question_type: q.type,
-      question_text: q.text,
-      answer: responses[q.id] !== undefined ? responses[q.id] : "",
-    }));
+    const FOCUS_LABEL = { same: "Sama persis", different: "Berbeda" };
+    return QUESTION_BANK.map((q) => {
+      const answer = responses[q.id] !== undefined ? responses[q.id] : "";
+      const row = { question_id: q.id, question_type: q.type, question_text: q.text, answer };
+      // Simpan juga teks pilihan (urutan asli bank soal) & teks jawaban, supaya HR
+      // bisa melihat persis apa yang dipilih walau pilihan diacak / soal diubah nanti.
+      if (q.type === "multiple_choice") {
+        row.options = q.options;
+        row.answer_text = answer === "" ? null : q.options[parseInt(answer, 10)] || null;
+      } else if (q.type === "focus_match") {
+        row.options = [q.pairA, q.pairB];
+        row.answer_text = FOCUS_LABEL[answer] || null;
+      }
+      return row;
+    });
   }
 
   // ---------- Tes diakhiri karena kandidat keluar halaman ----------

@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
 
     const { data: answers, error: ansErr } = await supabase
       .from(T.TEST_ANSWERS)
-      .select("question_id, question_type, question_text, answer, correct_answer, is_correct, created_at")
+      .select("question_id, question_type, question_text, answer, correct_answer, is_correct, answer_text, options, created_at")
       .eq("candidate_id", candidate_id)
       .order("created_at", { ascending: true });
     if (ansErr) throw ansErr;

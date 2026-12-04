@@ -104,6 +104,10 @@ alter table cs_candidates add column if not exists typing_seconds int;
 alter table cs_candidates add column if not exists typing_paste_count int not null default 0;
 alter table cs_candidates add column if not exists typing_submitted_at timestamptz;
 
+-- Teks pilihan & jawaban per soal (untuk tampilan panel HR). Aman dijalankan berulang.
+alter table cs_test_answers add column if not exists answer_text text;
+alter table cs_test_answers add column if not exists options jsonb;
+
 -- =========================================================
 -- Role terbatas cs_app
 -- Database ini dipakai bareng BagusBag. Server cs-test TIDAK memakai

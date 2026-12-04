@@ -169,6 +169,39 @@
     catch (e) { showError(e.message); tableBody.innerHTML = ""; }
   }
 
+  // ---------- Tampilan jawaban objektif ----------
+  // Yang tersimpan di kolom "answer" adalah indeks pilihan di bank soal (urutan asli,
+  // bukan urutan acak yang dilihat kandidat), jadi selalu bisa dipetakan ke teksnya.
+  // Mulai 4 Des 2026 teks pilihan juga disimpan per jawaban (kolom options/answer_text);
+  // jawaban sebelum itu memakai teks dari bank soal saat ini.
+  const bankById = new Map((typeof QUESTION_BANK !== "undefined" ? QUESTION_BANK : []).map((q) => [q.id, q]));
+  const FOCUS_LABEL = { same: "Sama persis", different: "Berbeda" };
+
+  function renderChoice(a) {
+    const bank = bankById.get(a.question_id);
+    const opts = Array.isArray(a.options) && a.options.length ? a.options : bank ? bank.options : null;
+    const chosen = a.answer !== null && a.answer !== "" ? parseInt(a.answer, 10) : null;
+    const key = a.correct_answer !== null && a.correct_answer !== "" ? parseInt(a.correct_answer, 10) : null;
+    if (!opts) return `<div class="muted">Jawaban: pilihan nomor ${chosen != null ? chosen + 1 : "(tidak dijawab)"} (teks soal tidak tersedia)</div>`;
+    const items = opts.map((o, i) => {
+      const cls = [i === chosen ? "chosen" : "", i === key ? "key" : ""].join(" ").trim();
+      const tagText = i === chosen && i === key ? "Dipilih · benar" : i === chosen ? "Dipilih kandidat" : i === key ? "Jawaban benar" : "";
+      return `<li class="${cls}"><span>${esc(o)}</span>${tagText ? `<em>${tagText}</em>` : ""}</li>`;
+    }).join("");
+    const note = chosen == null ? '<div class="ans-note">Kandidat tidak menjawab soal ini.</div>' : "";
+    const old = !(Array.isArray(a.options) && a.options.length) ? '<div class="ans-note">Teks pilihan dari bank soal terbaru (jawaban ini tersimpan sebelum teks pilihan ikut disimpan).</div>' : "";
+    return `<ul class="ans-opts">${items}</ul>${note}${old}`;
+  }
+
+  function renderFocus(a) {
+    const bank = bankById.get(a.question_id);
+    const pair = Array.isArray(a.options) && a.options.length === 2 ? a.options : bank ? [bank.pairA, bank.pairB] : null;
+    const ans = FOCUS_LABEL[a.answer] || "(tidak dijawab)";
+    const key = FOCUS_LABEL[a.correct_answer] || "-";
+    return `${pair ? `<div class="ans-pair"><code>${esc(pair[0])}</code><code>${esc(pair[1])}</code></div>` : ""}
+      <div class="muted">Jawaban kandidat: <b>${ans}</b>${a.is_correct ? "" : ` · Jawaban benar: <b class="tag-correct">${key}</b>`}</div>`;
+  }
+
   // ---------- Detail ----------
   async function openDetail(id) {
     drawer.classList.add("open");
@@ -223,8 +256,8 @@
       d.answers.forEach((a, i) => {
         const tag = a.is_correct ? '<span class="tag-correct">✓ Benar</span>' : '<span class="tag-wrong">✕ Salah</span>';
         let body;
-        if (a.question_type === "multiple_choice") body = `<div class="muted">Jawaban: pilihan ke-${a.answer !== null && a.answer !== "" ? parseInt(a.answer) + 1 : "(tidak dijawab)"}</div>`;
-        else if (a.question_type === "focus_match") body = `<div class="muted">Jawaban: ${{ same: "Sama persis", different: "Berbeda" }[a.answer] || "(tidak dijawab)"}</div>`;
+        if (a.question_type === "multiple_choice") body = renderChoice(a);
+        else if (a.question_type === "focus_match") body = renderFocus(a);
         else body = `<div style="white-space:pre-wrap">${esc(a.answer || "(tidak dijawab)")}</div>`;
         const label = { multiple_choice: "Pilihan ganda", focus_match: "Tes ketelitian", essay: "Esai" }[a.question_type];
         h += `<div class="answer-block"><div class="muted" style="font-size:12px">Soal ${i + 1} · ${label} ${a.question_type === "essay" ? "" : tag}</div>

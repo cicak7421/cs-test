@@ -68,6 +68,12 @@ module.exports = async (req, res) => {
         answer: a.answer !== undefined && a.answer !== null ? String(a.answer) : null,
         correct_answer: correctAnswer,
         is_correct: isCorrect,
+        // Hanya untuk tampilan di panel HR (penilaian tetap pakai indeks di atas)
+        answer_text: a.answer_text ? String(a.answer_text).slice(0, 500) : null,
+        options:
+          Array.isArray(a.options) && a.options.length <= 6
+            ? a.options.map((o) => String(o).slice(0, 300))
+            : null,
       };
     });
 
