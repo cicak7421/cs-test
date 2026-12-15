@@ -80,7 +80,7 @@
       const qs = a.status === "submitted" ? d.questions.map((q, n) => {
         const ok = q.chosen === q.correct;
         return `<div class="ans-item ${ok ? "" : "bad"}"><div class="muted" style="font-size:12px;font-weight:700">${n + 1}. ${esc(q.module)} · ${ok ? "Benar" : q.chosen == null ? "Tidak dijawab" : "Salah"}</div><b>${esc(q.q)}</b>
-          <ol type="A">${q.options.map((o, i) => `<li class="${i === q.correct ? "c" : i === q.chosen ? "x" : ""}">${esc(o)}</li>`).join("")}</ol></div>`;
+          <ol type="A">${q.options.map((o, i) => `<li class="${i === q.correct ? "c" : i === q.chosen ? "x" : ""}">${esc(o)}</li>`).join("")}</ol>${ok ? "" : `<div class="basis"><b>Dasar di materi</b> · bagian "${esc(q.section || "")}"<br>${(q.basis || []).map((b) => "“" + esc(b) + "”").join(" … ")}</div>`}</div>`;
       }).join("") : '<p class="muted">Tes ini belum dikumpulkan (host menutup halaman atau masih mengerjakan).</p>';
       $("dp").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
         <div><h2 style="font-size:22px">${esc(a.host_name)}</h2><p class="muted" style="margin:4px 0 0">${esc(a.phone)} · ${dt(a.started_at)}</p></div>
@@ -96,6 +96,26 @@
       };
     } catch (e) { $("dp").innerHTML = `<div class="error-box">${esc(e.message)}</div><button class="btn btn-ghost btn-sm" id="close">Tutup</button>`; $("close").onclick = close; }
   }
+  async function openBank() {
+    $("drawer").classList.add("open");
+    $("dp").innerHTML = '<p class="muted">Memuat...</p>';
+    try {
+      const d = await api("/api/live?action=bank");
+      let lastMod = "";
+      const body = d.questions.map((q, n) => {
+        const head = q.module_id !== lastMod ? `<h3 class="bank-mod">Modul ${esc(q.module_id.slice(1))} · ${esc(q.module)}</h3>` : "";
+        lastMod = q.module_id;
+        return head + `<div class="ans-item"><div class="muted" style="font-size:12px;font-weight:700">Soal ${n + 1}</div><b>${esc(q.q)}</b>
+          <ol type="A">${q.options.map((o, i) => `<li class="${i === q.correct ? "c" : ""}">${esc(o)}</li>`).join("")}</ol>
+          <div class="basis"><b>Dasar di materi</b> · Modul ${esc(q.module_id.slice(1))}, bagian "${esc(q.section)}"<br>${q.basis.map((b) => "“" + esc(b) + "”").join(" … ")}</div></div>`;
+      }).join("");
+      $("dp").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><h2 style="font-size:22px">Soal, kunci, dan dasar materinya</h2><p class="muted" style="margin:4px 0 0">${d.questions.length} soal · ${d.time_limit_minutes} menit · lulus ${d.pass_percent}. Jawaban benar berwarna hijau. Di tes, urutan soal dan pilihan diacak. Halaman ini hanya bisa dibuka atasan.</p></div>
+        <button class="btn btn-ghost btn-sm" id="close">Tutup</button></div>${body}`;
+      $("close").onclick = close;
+    } catch (e) { $("dp").innerHTML = `<div class="error-box">${esc(e.message)}</div><button class="btn btn-ghost btn-sm" id="close">Tutup</button>`; $("close").onclick = close; }
+  }
+  $("bank").onclick = openBank;
   function close() { $("drawer").classList.remove("open"); }
   $("drawer").onclick = (e) => { if (e.target.id === "drawer") close(); };
   $("tb").onclick = (e) => { const tr = e.target.closest("tr.row"); if (tr) openDetail(tr.dataset.id); };

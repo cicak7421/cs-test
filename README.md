@@ -88,9 +88,13 @@ Skor AI adalah alat bantu penyaringan. Keputusan akhir tetap oleh HR setelah mem
 
 Modul terpisah untuk melatih dan menguji host live BagusBag Jakarta. Tidak mengubah alur tes CS.
 
-- **Host**: `https://domain-kamu/live/` → isi nama & WhatsApp → 14 modul materi level lanjut untuk host berpengalaman (ada waktu baca minimal + latihan kasus per modul) → tes 40 soal pilihan ganda berupa kasus dan hitungan, 30 menit, lulus 80. Kalau belum lulus, modul yang nilainya rendah wajib dibaca ulang sebelum tes lagi.
+- **Host**: `https://domain-kamu/live/` → isi nama & WhatsApp → 15 modul materi level lanjut untuk host berpengalaman (ada waktu baca minimal + latihan kasus per modul) → tes 40 soal pilihan ganda berupa kasus dan hitungan, 30 menit, lulus 80. Kalau belum lulus, modul yang nilainya rendah wajib dibaca ulang sebelum tes lagi.
 - **Atasan**: `https://domain-kamu/live/admin.html` (password sama dengan panel HR) → nilai per host, nilai per modul, jawaban per soal, waktu baca materi, jumlah keluar halaman, unduh CSV.
 - **Materi**: `public/live/materi.js`. Gambar di `public/live/img/`.
 - **Soal & kunci jawaban**: `api/_lib/liveQuiz.js` (hanya di server; `a` = indeks jawaban benar, `m` = modul). Nilai lulus dan durasi juga di file ini.
 - **API**: `api/live.js` (satu function untuk semua aksi, karena batas 12 function Vercel Hobby).
 - **Database**: tabel `cs_live_attempts` (lihat bagian akhir `supabase-schema.sql`).
+
+**Dasar materi.** Materi memakai nama metrik persis seperti di Dasbor LIVE (Seller Center), 17 butir penilaian LIVE yang ditampilkan TikTok di halaman "Lihat diagnosis", dan aturan BagusBag soal produk prioritas. Angka performa toko tidak ditulis di materi karena halaman `/live` bisa dibuka tanpa login; host diminta melihat angkanya sendiri di Dasbor LIVE.
+
+**Soal harus sesuai materi.** Setiap soal di `api/_lib/liveQuiz.js` punya `s` (bagian di modul) dan `d` (kalimat materi yang menjadi dasar jawaban, dikutip persis). Jalankan `node scripts/cek-soal-materi.js` setiap kali materi atau soal diubah: script gagal kalau ada soal yang dasarnya tidak ditemukan di modulnya, ada modul tanpa soal, atau soal tes sama dengan soal latihan. Atasan bisa melihat semua soal, kunci, dan dasar materinya di panel hasil lewat tombol "Soal, kunci & dasar materi".

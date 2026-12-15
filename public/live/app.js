@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const MODS = window.LIVE_MODULES || [];
-  const KEY = "bb_live_v2";
+  const KEY = "bb_live_v3";
   const app = document.getElementById("app");
   const topRight = document.getElementById("topRight");
   const modal = document.getElementById("modal");
@@ -66,8 +66,8 @@
     <h1>Jualan tetap jalan, ramai atau sepi.</h1>
     <p class="lead">Untuk host yang sudah pernah live. Isinya bukan dasar, tetapi cara menaikkan pesanan dari penonton yang sama: membaca angka live, loop jualan 3 menit, menaikkan nilai pesanan, dan playbook saat ramai maupun sepi. Baca semua modul, kerjakan latihannya, lalu ikuti tes di akhir.</p>
     <div class="steps">
-      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 45 sampai 60 menit. Setiap modul punya waktu baca minimal dan latihan kasus.</span></div></div>
-      <div class="step"><span class="step-n">2</span><div><b>Tes pilihan ganda</b><span>40 soal kasus dan hitungan, 30 menit. Nilai minimal lulus 80. Pindah tab saat tes akan tercatat.</span></div></div>
+      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 60 menit. Disusun dari angka Dasbor LIVE dan 17 butir penilaian TikTok. Tiap modul ada latihan kasus.</span></div></div>
+      <div class="step"><span class="step-n">2</span><div><b>Tes pilihan ganda</b><span>40 soal kasus dan hitungan, 30 menit. Semua soal diambil dari materi. Nilai minimal lulus 80.</span></div></div>
       <div class="step"><span class="step-n">3</span><div><b>Hasil langsung keluar</b><span>Nilai dan modul yang perlu dipelajari ulang tampil setelah tes. Atasan menerima hasilnya.</span></div></div>
     </div>
   </div>

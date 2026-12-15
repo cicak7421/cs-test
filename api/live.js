@@ -8,6 +8,7 @@
 // Admin (Authorization: Bearer <ADMIN_API_TOKEN>):
 //   GET  ?action=results                 -> semua percobaan
 //   GET  ?action=detail&id=<uuid>        -> jawaban per soal + kunci
+//   GET  ?action=bank                    -> semua soal + kunci + dasar materinya (untuk ditinjau atasan)
 //   POST { action: "delete", ids: [...] } -> hapus percobaan
 
 const { getSupabaseAdmin } = require("./_lib/supabaseClient");
@@ -144,12 +145,31 @@ async function detail(id, res) {
   const questions = QUESTIONS.map((q) => ({
     id: q.id,
     module: MODULE_NAMES[q.m] || q.m,
+    section: q.s || "",
+    basis: Array.isArray(q.d) ? q.d : [q.d],
     q: q.q,
     options: q.o,
     correct: q.a,
     chosen: Object.prototype.hasOwnProperty.call(chosenById, q.id) ? chosenById[q.id] : null,
   }));
   return res.status(200).json({ attempt: data, questions });
+}
+
+function bank(res) {
+  return res.status(200).json({
+    pass_percent: PASS_PERCENT,
+    time_limit_minutes: TIME_LIMIT_MINUTES,
+    questions: QUESTIONS.map((q) => ({
+      id: q.id,
+      module_id: q.m,
+      module: MODULE_NAMES[q.m] || q.m,
+      section: q.s || "",
+      basis: Array.isArray(q.d) ? q.d : [q.d],
+      q: q.q,
+      options: q.o,
+      correct: q.a,
+    })),
+  });
 }
 
 async function remove(body, res) {
@@ -167,6 +187,7 @@ module.exports = async (req, res) => {
       const action = req.query && req.query.action;
       if (action === "results") return await results(res);
       if (action === "detail") return await detail(req.query.id, res);
+      if (action === "bank") return bank(res);
       return res.status(400).json({ error: "Aksi tidak dikenal." });
     }
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });

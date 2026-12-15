@@ -220,6 +220,17 @@ table.adm tr.row:hover td{background:#FAFCFF}
 .ans-item li.x{color:var(--red);font-weight:700;text-decoration:line-through}
 
 /* ---- komponen materi level lanjut ---- */
+table.butir{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14px}
+table.butir th,table.butir td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.butir th{background:var(--ink);color:#fff;font-weight:700;font-size:13.5px}
+table.butir th:first-child{border-radius:10px 0 0 0}
+table.butir th:last-child{border-radius:0 10px 0 0}
+table.butir td:first-child{font-weight:700;color:var(--ink);width:24%}
+table.butir td:nth-child(2){color:#475569;width:40%}
+table.butir td:last-child{color:#1E3A8A;background:var(--blue-soft)}
+table.butir tr.grp td{background:var(--bg);color:var(--blue);font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;width:auto}
+.basis{margin-top:10px;background:var(--blue-soft);border-radius:10px;padding:10px 12px;font-size:13px;color:#1E3A8A;line-height:1.55}
+.bank-mod{font-size:15px;margin:22px 0 10px;color:var(--blue)}
 .small{font-size:13px}
 table.cmp,table.diag,table.play,table.rubrik{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14.5px}
 table.cmp th,table.cmp td,table.diag th,table.diag td,table.play th,table.play td,table.rubrik th,table.rubrik td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid var(--line)}
@@ -281,7 +292,12 @@ table.rubrik td:nth-child(2){font-weight:700;color:var(--ink);width:28%}
   .prod-row{grid-template-columns:1fr 1fr}
   .kartu-b{grid-template-columns:1fr}
   .kartu-b>div{border-right:0}
-  table.cmp,table.diag,table.play,table.rubrik{font-size:13.5px}
+  table.cmp,table.diag,table.play,table.rubrik,table.butir{font-size:13px}
+  table.butir th,table.butir td{padding:8px 7px}
+  table.butir{table-layout:fixed}
+  table.butir td:first-child{width:27%}
+  table.butir td:nth-child(2){width:36%}
+  table.butir td{overflow-wrap:anywhere}
   table.cmp th,table.cmp td,table.diag th,table.diag td,table.play th,table.play td,table.rubrik th,table.rubrik td{padding:9px 8px}
   .fig svg{min-width:600px}
   .lesson-nav .btn{flex:1}
