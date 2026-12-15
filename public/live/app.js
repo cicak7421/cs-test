@@ -21,6 +21,9 @@
 
   const isDone = (id) => !!(S.read[id] && S.read[id].done);
   const allDone = () => MODS.every((m) => isDone(m.id));
+  // modul yang dilewati sebelum waktu bacanya habis: dihitung selesai, tetapi terkunci (tidak bisa dibuka lagi sebelum tes)
+  const isSkipped = (id) => !!(S.read[id] && S.read[id].done && S.read[id].skipped);
+  const skippedIds = () => MODS.filter((m) => isSkipped(m.id)).map((m) => m.id);
   const totalTrainSecs = () => MODS.reduce((t, m) => t + ((S.read[m.id] && S.read[m.id].secs) || 0), 0);
 
   let tick = null;
@@ -67,7 +70,7 @@
     <h1>Jualan tetap jalan, ramai atau sepi.</h1>
     <p class="lead">Untuk host yang sudah pernah live. Isinya bukan dasar, tetapi cara menaikkan pesanan dari penonton yang sama: membaca angka live, loop jualan 3 menit, menaikkan nilai pesanan, dan playbook saat ramai maupun sepi. Urutannya: baca semua materi dulu, lalu latihan soal dengan pembahasan, baru tes akhir.</p>
     <div class="steps">
-      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 60 menit, materi saja tanpa soal di tengah. Disusun dari angka Dasbor LIVE dan 17 butir penilaian TikTok.</span></div></div>
+      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 60 menit, materi saja tanpa soal di tengah. Tiap modul punya waktu baca. Modul bisa dilewati, tetapi modul yang dilewati tidak bisa dibuka lagi dan tercatat.</span></div></div>
       <div class="step"><span class="step-n">2</span><div><b>Latihan soal</b><span>Setelah semua materi selesai. Setiap soal langsung ada pembahasannya, dan latihan ini tidak dinilai.</span></div></div>
       <div class="step"><span class="step-n">3</span><div><b>Tes akhir</b><span>40 soal kasus dan hitungan, 30 menit, lulus minimal 80. Nilainya langsung keluar dan diterima atasan.</span></div></div>
     </div>
@@ -104,16 +107,18 @@
     const doneN = MODS.filter((m) => isDone(m.id)).length;
     let prevDone = true;
     const items = MODS.map((m) => {
-      const open = isDone(m.id) || prevDone;
+      const sk = isSkipped(m.id);
+      const open = !sk && (isDone(m.id) || prevDone);
       prevDone = isDone(m.id);
-      const cls = ["mod-link", isDone(m.id) ? "done" : "", m.id === curId ? "on" : ""].join(" ");
-      return `<button class="${cls}" data-m="${m.id}" ${open ? "" : "disabled"} title="${esc(m.judul)}"><span class="mod-dot">${isDone(m.id) ? "✓" : m.no}</span><span class="mod-name">${esc(m.judul)}</span></button>`;
+      const cls = ["mod-link", sk ? "skipped" : isDone(m.id) ? "done" : "", m.id === curId ? "on" : ""].join(" ");
+      return `<button class="${cls}" data-m="${m.id}" ${open ? "" : "disabled"} title="${esc(m.judul)}${sk ? " (dilewati)" : ""}"><span class="mod-dot">${sk ? "–" : isDone(m.id) ? "✓" : m.no}</span><span class="mod-name">${esc(m.judul)}${sk ? " · dilewati" : ""}</span></button>`;
     }).join("");
     const all = allDone();
     const stages = `<button class="mod-link stage ${S.practiceDone ? "done" : ""} ${curId === "practice" ? "on" : ""}" data-stage="practice" ${all ? "" : "disabled"} title="Latihan soal"><span class="mod-dot">${S.practiceDone ? "✓" : "L"}</span><span class="mod-name">Latihan soal</span></button>
       <button class="mod-link stage" data-stage="ready" ${all && S.practiceDone ? "" : "disabled"} title="Tes akhir"><span class="mod-dot">T</span><span class="mod-name">Tes akhir</span></button>`;
     const label = !all ? "Latihan terbuka setelah semua modul" : S.practiceDone ? "Lanjut ke tes akhir" : "Lanjut ke latihan";
-    return `<aside class="side"><h4>Progres materi · ${doneN}/${MODS.length}</h4><div class="prog"><i style="width:${(doneN / MODS.length) * 100}%"></i></div>
+    const nSkip = skippedIds().length;
+    return `<aside class="side"><h4>Progres materi · ${doneN}/${MODS.length}${nSkip ? " · " + nSkip + " dilewati" : ""}</h4><div class="prog"><i style="width:${(doneN / MODS.length) * 100}%"></i></div>
       <div class="side-list">${items}${stages}</div>
       <div class="side-test"><button class="btn ${all ? "btn-primary" : "btn-ghost"} btn-sm btn-block" id="goTest" ${all ? "" : "disabled"}>${label}</button></div></aside>`;
   }
@@ -135,11 +140,17 @@
 
   function viewLesson(id) {
     const m = MODS.find((x) => x.id === id) || MODS[0];
+    if (isSkipped(m.id)) { // modul yang dilewati terkunci
+      const alt = MODS.find((x) => !isDone(x.id));
+      if (alt) return viewLesson(alt.id);
+      S.view = S.practiceDone ? "ready" : "practice"; save(); return route();
+    }
     S.cur = m.id; S.view = "lesson"; save();
     const r = (S.read[m.id] = S.read[m.id] || { secs: 0 });
     const need = r.need || m.minDetik;
     const idx = MODS.indexOf(m);
     const next = MODS[idx + 1];
+    let pj = idx - 1; while (pj >= 0 && isSkipped(MODS[pj].id)) pj--; // modul sebelumnya yang masih bisa dibuka
 
     hostTop();
     app.innerHTML = `<div class="train">${sideHtml(m.id)}
@@ -147,22 +158,24 @@
         <div class="lesson-head"><span class="kick">Modul ${m.no} dari ${MODS.length}</span><h2>${esc(m.judul)}</h2><p>${esc(m.ringkas)}</p></div>
         <div class="lesson-body">${m.html}</div>
         <div class="lesson-nav">
-          <button class="btn btn-ghost" id="prev" ${idx === 0 ? "hidden" : ""}>Modul sebelumnya</button>
-          <span class="wait" id="wait"></span>
+          <button class="btn btn-ghost" id="prev" ${pj < 0 ? "hidden" : ""}>Modul sebelumnya</button>
+          <span class="wait-wrap"><span class="wait" id="wait"></span><button class="btn btn-ghost btn-sm" id="skip" hidden>Lewati modul ini</button></span>
           <button class="btn btn-primary" id="next" disabled>${next ? "Selesai, lanjut modul " + next.no : S.practiceDone ? "Selesai, lanjut ke tes akhir" : "Materi selesai, lanjut ke latihan"}</button>
         </div>
       </article></div>`;
 
     bindSide();
-    document.getElementById("prev").onclick = () => viewLesson(MODS[idx - 1].id);
+    document.getElementById("prev").onclick = () => { if (pj >= 0) viewLesson(MODS[pj].id); };
 
     const nextBtn = document.getElementById("next");
     const wait = document.getElementById("wait");
+    const skipBtn = document.getElementById("skip");
     function update() {
       const left = need - r.secs;
       const ok = r.done || left <= 0;
       nextBtn.disabled = !ok;
       wait.textContent = !r.done && left > 0 ? "Baca dulu, tombol lanjut aktif dalam " + fmt(left) : "";
+      skipBtn.hidden = ok;
     }
     update();
     tick = setInterval(() => {
@@ -172,12 +185,28 @@
       update();
     }, 1000);
 
-    nextBtn.onclick = () => {
-      r.done = true; delete r.need; save();
+    function goNext(skipped) {
+      r.done = true; delete r.need;
+      if (skipped) r.skipped = true; else delete r.skipped;
+      save();
       // lanjut ke modul berikutnya; kalau semua materi sudah selesai (modul terakhir, atau baca ulang setelah tes), lanjut ke tahap berikutnya
       if (next && !(allDone() && S.lastResult)) viewLesson(next.id);
       else if (allDone()) { S.view = S.practiceDone ? "ready" : "practice"; save(); route(); }
       else viewLesson(firstOpen());
+      window.scrollTo(0, 0);
+    }
+    nextBtn.onclick = () => goNext(false);
+    // Lewati sebelum waktu baca habis: wajib konfirmasi dulu supaya tidak terpencet tanpa sengaja
+    skipBtn.onclick = () => {
+      const left = Math.max(0, need - r.secs);
+      showModal(`<h3>Lewati modul ini?</h3>
+        <p class="muted">Waktu baca modul <b>${esc(m.judul)}</b> belum selesai (tersisa ${fmt(left)}).</p>
+        <p class="muted">Apabila Anda melanjutkan, modul ini dicatat sebagai dilewati dan tidak dapat dibuka kembali sebelum tes akhir. Soal tes akhir tetap mencakup materi modul ini.</p>
+        <p style="margin:0;font-weight:700;color:var(--ink)">Apakah Anda yakin ingin melewati modul ini?</p>
+        <div class="modal-actions"><button class="btn btn-primary btn-sm" id="mc">Tidak, lanjutkan membaca</button><button class="btn btn-danger btn-sm" id="mo">Ya, lewati modul ini</button></div>`);
+      document.getElementById("mc").onclick = hideModal;
+      document.getElementById("mc").focus();
+      document.getElementById("mo").onclick = () => { hideModal(); stopTick(); goNext(true); };
     };
   }
 
@@ -225,7 +254,7 @@
           <button class="btn btn-primary" id="nx" ${st ? "" : "disabled"}>${P.idx < items.length - 1 ? "Soal berikutnya" : "Selesai latihan"}</button>
         </div>
       </div>
-      <p class="muted" style="text-align:center;font-size:13px;margin-top:14px">Latihan ini untuk memastikan kamu paham materinya. Setelah latihan selesai, baru tes akhir yang dinilai. <button class="linklike" id="toMateri">Buka materi lagi</button></p></div>`;
+      <p class="muted" style="text-align:center;font-size:13px;margin-top:14px">Latihan ini untuk memastikan kamu paham materinya. Setelah latihan selesai, baru tes akhir yang dinilai. ${isSkipped(it.m.id) ? "Modul ini dilewati, materinya tidak dapat dibuka." : '<button class="linklike" id="toMateri">Buka materi lagi</button>'}</p></div>`;
       document.getElementById("opts").onclick = (e) => {
         const b = e.target.closest(".opt"); if (!b || b.disabled) return;
         const i = +b.dataset.i;
@@ -233,7 +262,8 @@
       };
       document.getElementById("pv").onclick = () => { P.idx--; save(); render(); window.scrollTo(0, 0); };
       document.getElementById("nx").onclick = () => { P.idx++; save(); if (P.idx >= items.length) viewPracticeDone(items); else { render(); window.scrollTo(0, 0); } };
-      document.getElementById("toMateri").onclick = () => { S.view = "lesson"; save(); viewLesson(it.m.id); window.scrollTo(0, 0); };
+      const tm = document.getElementById("toMateri");
+      if (tm) tm.onclick = () => { S.view = "lesson"; save(); viewLesson(it.m.id); window.scrollTo(0, 0); };
     }
     render();
   }
@@ -249,7 +279,7 @@
       <span class="pill">Latihan selesai</span>
       <h2 style="font-size:28px;margin:12px 0 6px">${benar} dari ${items.length} soal latihan benar</h2>
       <p class="muted">Latihan tidak dinilai dan tidak dikirim ke atasan. Yang dinilai adalah tes akhir.</p>
-      ${salah.length ? `<div class="note warn" style="margin:16px 0"><b>Sebaiknya baca lagi sebelum tes:</b><div class="again">${salah.map((m) => `<button class="btn btn-ghost btn-sm" data-m="${m.id}">Modul ${m.no}: ${esc(m.judul)}</button>`).join("")}</div></div>` : `<div class="note" style="margin:16px 0">Semua soal latihan benar. Kamu siap untuk tes akhir.</div>`}
+      ${salah.length ? `<div class="note warn" style="margin:16px 0"><b>Sebaiknya baca lagi sebelum tes:</b><div class="again">${salah.map((m) => `<button class="btn btn-ghost btn-sm" data-m="${m.id}" ${isSkipped(m.id) ? "disabled" : ""}>Modul ${m.no}: ${esc(m.judul)}${isSkipped(m.id) ? " (dilewati, terkunci)" : ""}</button>`).join("")}</div></div>` : `<div class="note" style="margin:16px 0">Semua soal latihan benar. Kamu siap untuk tes akhir.</div>`}
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
         <button class="btn btn-ghost" id="redo">Ulangi latihan</button>
         <button class="btn btn-primary" id="toTest">Lanjut ke tes akhir</button>
@@ -280,12 +310,19 @@
         <button class="btn btn-primary" id="start">Mulai tes sekarang</button>
       </div>
     </div></div>`;
-    document.getElementById("back").onclick = () => { S.view = "lesson"; save(); viewLesson(S.cur || MODS[0].id); };
+    document.getElementById("back").onclick = () => {
+      const cur = MODS.find((x) => x.id === S.cur && !isSkipped(x.id)) || MODS.find((x) => !isSkipped(x.id));
+      if (!cur) {
+        showModal('<h3>Materi tidak dapat dibuka</h3><p class="muted">Semua modul telah Anda lewati, sehingga materi tidak dapat dibuka kembali sebelum tes akhir.</p><div class="modal-actions"><button class="btn btn-primary btn-sm" id="mc">Mengerti</button></div>');
+        document.getElementById("mc").onclick = hideModal; return;
+      }
+      S.view = "lesson"; save(); viewLesson(cur.id);
+    };
     document.getElementById("relat").onclick = () => { S.prac = { idx: 0, ans: {} }; S.view = "practice"; save(); route(); };
     document.getElementById("start").onclick = async (e) => {
       const b = e.currentTarget; b.disabled = true; b.textContent = "Menyiapkan soal...";
       try {
-        const d = await api({ action: "start", name: S.host.name, phone: S.host.phone, training_seconds: totalTrainSecs() });
+        const d = await api({ action: "start", name: S.host.name, phone: S.host.phone, training_seconds: totalTrainSecs(), skipped_modules: skippedIds() });
         S.test = { attempt_id: d.attempt_id, started: Date.now(), limit: d.time_limit_minutes * 60, questions: d.questions, answers: {}, idx: 0, tabs: 0 };
         S.view = "test"; save(); route();
       } catch (err) {

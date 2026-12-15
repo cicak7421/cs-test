@@ -88,7 +88,7 @@ Skor AI adalah alat bantu penyaringan. Keputusan akhir tetap oleh HR setelah mem
 
 Modul terpisah untuk melatih dan menguji host live BagusBag Jakarta. Tidak mengubah alur tes CS.
 
-- **Host**: `https://domain-kamu/live/` → isi nama & WhatsApp → 15 modul materi level lanjut untuk host berpengalaman (materi saja, ada waktu baca minimal per modul) → tahap Latihan: 18 soal latihan dengan pembahasan, tidak dinilai → tes akhir 40 soal pilihan ganda berupa kasus dan hitungan, 30 menit, lulus 80. Kalau belum lulus, modul yang nilainya rendah wajib dibaca ulang sebelum tes lagi.
+- **Host**: `https://domain-kamu/live/` → isi nama & WhatsApp → 15 modul materi level lanjut untuk host berpengalaman (materi saja, ada waktu baca per modul; modul bisa dilewati lewat konfirmasi, tetapi modul yang dilewati terkunci sampai tes dan tercatat di panel atasan) → tahap Latihan: 18 soal latihan dengan pembahasan, tidak dinilai → tes akhir 40 soal pilihan ganda berupa kasus dan hitungan, 30 menit, lulus 80. Kalau belum lulus, modul yang nilainya rendah wajib dibaca ulang sebelum tes lagi.
 - **Atasan**: `https://domain-kamu/live/admin.html` (password sama dengan panel HR) → nilai per host, nilai per modul, jawaban per soal, waktu baca materi, jumlah keluar halaman, unduh CSV.
 - **Materi**: `public/live/materi.js`. Gambar di `public/live/img/`.
 - **Soal & kunci jawaban**: `api/_lib/liveQuiz.js` (hanya di server; `a` = indeks jawaban benar, `m` = modul). Nilai lulus dan durasi juga di file ini.
