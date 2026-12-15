@@ -3,7 +3,7 @@
 // (paket Vercel Hobby maksimal 12 serverless function).
 //
 // Publik (host):
-//   POST { action: "start", name, phone, training_seconds, skipped_modules } -> buat percobaan tes, kirim soal acak tanpa kunci
+//   POST { action: "start", name, phone, training_seconds } -> buat percobaan tes, kirim soal acak tanpa kunci
 //   POST { action: "submit", attempt_id, answers: {qid: idx}, tab_switches, auto_submitted } -> nilai di server
 // Admin (Authorization: Bearer <ADMIN_API_TOKEN>):
 //   GET  ?action=results                 -> semua percobaan
@@ -61,18 +61,11 @@ async function start(body, res) {
   if (!/^(0|62)8\d{7,12}$/.test(phone)) return res.status(400).json({ error: "Nomor WhatsApp belum benar. Contoh: 081234567890." });
   const training_seconds = Math.max(0, Math.min(parseInt(body.training_seconds, 10) || 0, 24 * 3600));
 
-  // modul yang dilewati host sebelum waktu bacanya habis (dikirim browser, hanya id modul yang dikenal)
-  const skipped_modules = (Array.isArray(body.skipped_modules) ? body.skipped_modules : [])
-    .filter((x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(MODULE_NAMES, x));
-  const row = { host_name: name, phone, training_seconds, total: QUESTIONS.length, skipped_modules: [...new Set(skipped_modules)] };
-
-  const supabase = getSupabaseAdmin();
-  let { data, error } = await supabase.from(T.LIVE_ATTEMPTS).insert(row).select("id, started_at").single();
-  if (error && /skipped_modules/.test(String(error.message || ""))) {
-    // kolom skipped_modules belum dibuat di database: tetap izinkan tes berjalan
-    delete row.skipped_modules;
-    ({ data, error } = await supabase.from(T.LIVE_ATTEMPTS).insert(row).select("id, started_at").single());
-  }
+  const { data, error } = await getSupabaseAdmin()
+    .from(T.LIVE_ATTEMPTS)
+    .insert({ host_name: name, phone, training_seconds, total: QUESTIONS.length })
+    .select("id, started_at")
+    .single();
   if (error) throw error;
 
   return res.status(200).json({
@@ -134,13 +127,13 @@ async function submit(body, res) {
 }
 
 async function results(res) {
-  const cols = "id, host_name, phone, status, training_seconds, started_at, submitted_at, duration_seconds, score, total, percent, passed, module_scores, tab_switches, auto_submitted";
-  const supabase = getSupabaseAdmin();
-  const run = (sel) => supabase.from(T.LIVE_ATTEMPTS).select(sel).order("started_at", { ascending: false }).limit(2000);
-  let { data, error } = await run(cols + ", skipped_modules");
-  if (error && /skipped_modules/.test(String(error.message || ""))) ({ data, error } = await run(cols));
+  const { data, error } = await getSupabaseAdmin()
+    .from(T.LIVE_ATTEMPTS)
+    .select("id, host_name, phone, status, training_seconds, started_at, submitted_at, duration_seconds, score, total, percent, passed, module_scores, tab_switches, auto_submitted")
+    .order("started_at", { ascending: false })
+    .limit(2000);
   if (error) throw error;
-  return res.status(200).json({ attempts: data, pass_percent: PASS_PERCENT, module_names: MODULE_NAMES });
+  return res.status(200).json({ attempts: data, pass_percent: PASS_PERCENT });
 }
 
 async function detail(id, res) {

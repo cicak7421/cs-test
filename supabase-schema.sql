@@ -159,5 +159,5 @@ grant select, insert, update, delete on public.cs_live_attempts to cs_app;
 drop policy if exists cs_app_all on public.cs_live_attempts;
 create policy cs_app_all on public.cs_live_attempts for all to cs_app using (true) with check (true);
 
--- Modul yang dilewati host sebelum waktu bacanya habis (daftar id modul). Aman dijalankan berulang.
+-- Kolom cadangan, saat ini tidak dipakai (dulu: daftar modul yang dilewati). Aman dijalankan berulang.
 alter table cs_live_attempts add column if not exists skipped_modules jsonb;

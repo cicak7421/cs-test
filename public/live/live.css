@@ -160,7 +160,7 @@ table.facts th{width:30%;color:var(--ink);font-weight:700;background:var(--bg)}
 .why.ok{background:var(--green-soft);color:#14532D}
 .why.no{background:var(--red-soft);color:#7F1D1D}
 .lesson-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
-.wait{font-size:13.5px;color:var(--soft);font-weight:600}
+.lesson-nav .btn-primary:last-child{margin-left:auto}
 
 /* tes */
 .test-wrap{max-width:780px;margin:0 auto}
@@ -219,11 +219,6 @@ table.adm tr.row:hover td{background:#FAFCFF}
 .ans-item li.c{color:var(--green);font-weight:700}
 .ans-item li.x{color:var(--red);font-weight:700;text-decoration:line-through}
 
-/* ---- lewati modul ---- */
-.wait-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
-.lesson-nav .wait-wrap .btn{flex:none}
-.mod-link.skipped{color:#A0AEC0}
-.mod-link.skipped .mod-dot{background:var(--amber-soft);color:var(--amber);border-color:#F3D9A4}
 /* ---- tahap latihan ---- */
 .prac-from{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:4px 10px;border-radius:99px;margin-bottom:12px}
 .linklike{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:inherit;text-decoration:underline}

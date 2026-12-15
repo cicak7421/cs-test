@@ -6,9 +6,10 @@
 //  - Aturan BagusBag soal produk prioritas (produk baru dan kurang laku).
 // Angka performa toko sengaja TIDAK ditulis di sini karena halaman ini bisa dibuka tanpa login.
 // Host diminta melihat angkanya sendiri di Dasbor LIVE.
-// Setiap modul: id, judul, ringkas, minDetik (tombol lanjut baru aktif setelah ini),
+// Setiap modul: id, judul, ringkas,
 // html (isi materi), cek / cek2 (soal latihan dengan pembahasan; BUKAN soal tes akhir).
 // Alur: semua materi dulu (tanpa soal di tengah), lalu tahap Latihan (semua cek/cek2), baru tes akhir.
+// Tidak ada batas waktu baca per modul: host bebas maju dan mundur. Lama membaca tetap dicatat.
 // Soal tes akhir + kunci + dasar materinya ada di server: api/_lib/liveQuiz.js
 // Setelah mengubah materi atau soal, jalankan: node scripts/cek-soal-materi.js
 
@@ -19,7 +20,6 @@ window.LIVE_MODULES = [
     no: 1,
     judul: "Dari menemani kamera ke menjual",
     ringkas: "Angka di Dasbor LIVE menunjukkan seberapa besar hasil yang sebenarnya ada di tangan host.",
-    minDetik: 100,
     html: `
 <figure class="fig wide"><img src="/live/img/host-setup.jpg" alt="Host live berdiri di depan meja berisi goodie bag dengan HP di tripod dan lampu" loading="lazy" /><figcaption>Kamera menyala berarti toko buka. Yang dilihat penonton baru pertama kali adalah kamu.</figcaption></figure>
 <p class="lead-p">Kamu sudah pernah live dan sudah hafal produknya. Training ini tidak mengulang dasar. Isinya disusun dari <b>angka yang tampil di Dasbor LIVE</b> dan dari <b>17 butir penilaian yang dipakai TikTok</b>, supaya yang kamu pelajari benar-benar hal yang menaikkan pesanan.</p>
@@ -79,7 +79,6 @@ window.LIVE_MODULES = [
     no: 2,
     judul: "Baca Dasbor LIVE seperti pemilik toko",
     ringkas: "Nama angka persis seperti di layar Dasbor LIVE, artinya, dan apa yang kamu ubah ketika salah satunya jelek.",
-    minDetik: 130,
     html: `
 <p class="lead-p">Host berpengalaman tidak menebak. Mereka melihat angka, tahu bagian mana yang bocor, lalu mengubah cara jualannya saat itu juga. Angka di bawah memakai nama yang sama persis dengan yang tampil di <b>Dasbor LIVE</b>.</p>
 <p class="small muted">Letaknya: Seller Center, menu Analitik, lalu Analitik LIVE &amp; video, lalu Detail, lalu tombol Dasbor LIVE di sesi yang sedang berjalan. Minta atasan membukakannya di laptop sebelum shift.</p>
@@ -149,7 +148,6 @@ window.LIVE_MODULES = [
     no: 3,
     judul: "17 butir yang dinilai TikTok dari live kamu",
     ringkas: "TikTok memeriksa setiap sesi dengan 17 butir dan menunjukkan hasilnya di Seller Center. Ini butirnya dan artinya untuk kita.",
-    minDetik: 130,
     html: `
 <p class="lead-p">Setiap sesi live dinilai TikTok secara otomatis. Hasilnya ada di Seller Center, tombol <b>Lihat diagnosis</b> pada tiap sesi: butir mana yang "Sangat baik" dan butir mana yang "Perlu dioptimalkan". TikTok juga menyebut setiap butir berpengaruh ke hasil yang mana. Kutipan di bawah diambil dari halaman itu.</p>
 
@@ -218,7 +216,6 @@ window.LIVE_MODULES = [
     no: 4,
     judul: "Pembeli kita: sedikit orang, banyak tas",
     ringkas: "Satu penonton serius bisa berarti satu acara. Cara mengenali kebutuhannya dalam tiga pertanyaan.",
-    minDetik: 110,
     html: `
 <p class="lead-p">Di live baju, satu penonton membeli satu baju. Di live kita, satu penonton membeli untuk <b>satu acara</b>: 30 tas untuk ulang tahun, 150 untuk seminar, 500 untuk toko. <b>Satu pesanan paket isi 50 atau 100 bisa menjadi sebagian besar omzet satu sesi</b>.</p>
 <p>Karena itu live dengan 6 penonton tetap layak dikerjakan sepenuh tenaga. Salah satu dari 6 orang itu bisa menjadi pesanan terbesar hari ini.</p>
@@ -284,7 +281,6 @@ window.LIVE_MODULES = [
     no: 5,
     judul: "Produk prioritas: baru dan kurang laku",
     ringkas: "Aturan BagusBag soal produk yang dibawakan, dan teknik menjual produk yang belum dikenal.",
-    minDetik: 100,
     html: `
 <div class="rule-box">
   <b>Aturan BagusBag:</b> live dipakai untuk memperkenalkan <b>produk baru</b> dan <b>produk yang kurang laku</b>. Produk best seller <b>tidak perlu diperkenalkan terus-menerus</b>. Best seller hanya boleh di-spill kalau ada penonton yang bertanya, setelah itu host kembali ke etalase lain.
@@ -339,7 +335,6 @@ window.LIVE_MODULES = [
     no: 6,
     judul: "Persiapan: meja dan kartu produk",
     ringkas: "Host berpengalaman tidak menghafal skrip. Mereka menyiapkan kartu untuk setiap produk prioritas.",
-    minDetik: 90,
     html: `
 <figure class="fig"><svg viewBox="0 0 640 360" role="img" aria-label="Denah meja live dari atas">
   <rect x="0" y="0" width="640" height="360" rx="18" fill="#F4F8FF"/>
@@ -402,7 +397,6 @@ window.LIVE_MODULES = [
     no: 7,
     judul: "Inti 30 detik dan loop 3 menit",
     ringkas: "Durasi menonton rata-rata hanya puluhan detik. Susunan bicara host harus dibangun dari angka itu.",
-    minDetik: 130,
     html: `
 <p class="lead-p">Lihat lagi dua angka di Dasbor LIVE: <b>Durasi menonton rata-rata per tayangan</b> dan <b>Tayangan &gt;1 mnt</b>. Kalau rata-rata orang menonton kurang dari satu menit, penjelasan yang baru sampai ke harga di menit ketiga hampir tidak didengar siapa pun.</p>
 
@@ -488,7 +482,6 @@ window.LIVE_MODULES = [
     no: 8,
     judul: "Hook tingkat lanjut",
     ringkas: "Enam jenis hook, bank hook per jenis tas, dan cara mengetahui hook mana yang benar-benar bekerja.",
-    minDetik: 100,
     html: `
 <p class="lead-p">Hanya sebagian kecil orang yang melihat cuplikan live di feed mengetuk dan masuk. Angkanya ada di Dasbor LIVE: Rasio ketuk tayang. Hook adalah kalimat dan gerakan yang terlihat di cuplikan itu. Hook dipakai di awal setiap loop dan setiap kali jumlah penonton naik.</p>
 <div class="formula"><span>Sapaan ke target</span><i>+</i><span>Masalah atau acara</span><i>+</i><span>Bukti atau angka</span></div>
@@ -546,7 +539,6 @@ window.LIVE_MODULES = [
     no: 9,
     judul: "Demo yang membuktikan",
     ringkas: "Penonton tidak bisa memegang tas. Delapan demo yang membuat mereka merasa sudah memegangnya.",
-    minDetik: 100,
     html: `
 <figure class="fig wide"><img src="/live/img/demo-isi.jpg" alt="Tangan host memasukkan kotak snack ke dalam goodie bag hologram di depan kamera" loading="lazy" /><figcaption>Demo isi: masukkan barang nyata satu per satu, lalu angkat tasnya.</figcaption></figure>
 <p class="lead-p">Kalimat "bahannya tebal kok, Kak" tidak membuktikan apa pun. Penonton percaya pada yang mereka <b>lihat</b>. "Demo produk jelas", "Fitur dan spesifikasi produk jelas", dan "Manfaat produk jelas" adalah tiga butir TikTok yang memengaruhi GPM. Setiap keraguan punya demo yang menjawabnya.</p>
@@ -598,7 +590,6 @@ window.LIVE_MODULES = [
     no: 10,
     judul: "Harga, paket, dan menaikkan nilai pesanan",
     ringkas: "Cara menyebut harga supaya terasa ringan, dan tiga tangga untuk membesarkan setiap pesanan.",
-    minDetik: 120,
     html: `
 <p class="lead-p">Dua host bisa menjual ke jumlah pembeli yang sama, tetapi omzetnya berbeda jauh. Bedanya ada di cara menyebut harga dan keberanian menawarkan jumlah yang sesuai kebutuhan acara.</p>
 
@@ -677,7 +668,6 @@ window.LIVE_MODULES = [
     no: 11,
     judul: "Live ramai: ubah arus jadi pesanan",
     ringkas: "Banyak penonton belum tentu banyak pesanan. Saat ramai, host pindah ke mode kasir.",
-    minDetik: 80,
     html: `
 <p class="lead-p">Kesalahan paling mahal saat ramai adalah larut membalas basa-basi. Momen ramai itu pendek. Selama berlangsung, hampir semua waktu dipakai untuk tiga hal: <b>harga, ajakan beli, dan menjawab pertanyaan pembeli</b>.</p>
 
@@ -726,7 +716,6 @@ window.LIVE_MODULES = [
     no: 12,
     judul: "Live sepi: playbook 10 menit",
     ringkas: "Sepi bukan waktu istirahat. Ini saat host terlihat profesional atau tidak, dan saat pesanan besar sering datang.",
-    minDetik: 120,
     html: `
 <figure class="fig"><svg viewBox="0 0 640 250" role="img" aria-label="Akibat host diam dan host aktif saat sepi">
   <rect width="640" height="250" rx="18" fill="#F4F8FF"/>
@@ -795,7 +784,6 @@ window.LIVE_MODULES = [
     no: 13,
     judul: "Keberatan dan pertanyaan sulit",
     ringkas: "Pola menjawab yang selalu berakhir dengan ajakan, dan jawaban untuk dua belas keberatan yang paling sering muncul.",
-    minDetik: 120,
     html: `
 <div class="formula"><span>Dengar</span><i>&rarr;</i><span>Ulangi pertanyaannya</span><i>&rarr;</i><span>Jawab dengan bukti</span><i>&rarr;</i><span>Ajak checkout</span></div>
 <p>Contoh: "Kak Lia tanya, ukuran 20x20 muat snack box atau tidak. <i>(ulangi)</i> Muat, Kak, saya masukkan sekarang, dan botol kecil masih masuk. <i>(bukti)</i> Buat ultah anak pas sekali, keranjang nomor 2, pilih yang 20x20. <i>(ajak)</i>"</p>
@@ -845,7 +833,6 @@ window.LIVE_MODULES = [
     no: 14,
     judul: "Aturan platform dan etika",
     ringkas: "Hal-hal yang bisa membuat live dibatasi atau toko kena sanksi, dan cara menghadapi komentar negatif.",
-    minDetik: 70,
     html: `
 <p class="lead-p">Butir pertama dalam diagnosis TikTok adalah "Tidak ada pelanggaran kebijakan", dan butir itu memengaruhi Impresi per jam. Artinya pelanggaran bukan hanya soal sanksi. Pelanggaran juga membuat live makin jarang disebar.</p>
 <h3>Yang harus dihindari</h3>
@@ -891,7 +878,6 @@ window.LIVE_MODULES = [
     no: 15,
     judul: "Rubrik host dan evaluasi shift",
     ringkas: "Sepuluh hal yang dinilai dari rekaman live, dan cara memperbaiki diri satu hal setiap shift.",
-    minDetik: 90,
     html: `
 <p class="lead-p">Host yang berkembang bukan yang paling berbakat, tetapi yang rutin menilai rekamannya sendiri. Rubrik di bawah menggabungkan butir TikTok dengan aturan BagusBag. Setiap butir bernilai 0, 1, atau 2. Nilai penuh 20.</p>
 
