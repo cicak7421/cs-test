@@ -219,6 +219,13 @@ table.adm tr.row:hover td{background:#FAFCFF}
 .ans-item li.c{color:var(--green);font-weight:700}
 .ans-item li.x{color:var(--red);font-weight:700;text-decoration:line-through}
 
+/* ---- tahap latihan ---- */
+.prac-from{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.linklike{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;font-size:inherit;text-decoration:underline}
+.again{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mod-link.stage{margin-top:2px}
+.mod-link.stage:first-of-type{margin-top:8px}
+.side-list .stage .mod-dot{font-size:11px}
 /* ---- komponen materi level lanjut ---- */
 table.butir{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14px}
 table.butir th,table.butir td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}

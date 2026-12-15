@@ -7,7 +7,8 @@
 // Angka performa toko sengaja TIDAK ditulis di sini karena halaman ini bisa dibuka tanpa login.
 // Host diminta melihat angkanya sendiri di Dasbor LIVE.
 // Setiap modul: id, judul, ringkas, minDetik (tombol lanjut baru aktif setelah ini),
-// html (isi materi), cek / cek2 (soal latihan, langsung ada pembahasan; BUKAN soal tes akhir).
+// html (isi materi), cek / cek2 (soal latihan dengan pembahasan; BUKAN soal tes akhir).
+// Alur: semua materi dulu (tanpa soal di tengah), lalu tahap Latihan (semua cek/cek2), baru tes akhir.
 // Soal tes akhir + kunci + dasar materinya ada di server: api/_lib/liveQuiz.js
 // Setelah mengubah materi atau soal, jalankan: node scripts/cek-soal-materi.js
 
@@ -918,7 +919,7 @@ window.LIVE_MODULES = [
   <li><b>Rapikan meja</b> dan kartu produk untuk host berikutnya.</li>
 </ol>
 <div class="note">Satu perbaikan kecil setiap shift lebih berguna daripada sepuluh rencana. Ukurannya sederhana: durasi menonton rata-rata, CTR LIVE, dan persentase pesanan minggu ini dibanding minggu lalu.</div>
-<div class="note warn" style="margin-top:12px">Setelah modul ini kamu mengerjakan tes pilihan ganda: 40 soal, 30 menit, berupa kasus dan hitungan. Setiap soal diambil dari materi yang baru kamu baca. Nilai minimal lulus 80.</div>
+<div class="note warn" style="margin-top:12px">Materi selesai di sini. Setelah ini ada latihan soal dengan pembahasan, yang tidak dinilai. Sesudah latihan baru tes akhir: 40 soal, 30 menit, berupa kasus dan hitungan. Setiap soal diambil dari materi yang baru kamu baca. Nilai minimal lulus 80.</div>
 `,
     cek: {
       q: "Setelah shift, kamu menonton ulang 10 menit rekaman live sendiri. Bagian mana yang paling berguna untuk dinilai?",

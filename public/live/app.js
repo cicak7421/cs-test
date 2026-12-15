@@ -42,7 +42,8 @@
     if (!S.host) return viewWelcome();
     if (S.test && S.test.attempt_id) return viewTest();
     if (S.view === "result" && S.lastResult) return viewResult();
-    if (S.view === "ready" && allDone()) return viewReady();
+    if (allDone() && S.view === "practice") return viewPractice();
+    if (allDone() && S.view === "ready") return S.practiceDone ? viewReady() : viewPractice();
     return viewLesson(S.cur || firstOpen());
   }
   function firstOpen() { const m = MODS.find((x) => !isDone(x.id)); return (m || MODS[0]).id; }
@@ -64,11 +65,11 @@
   <div>
     <span class="pill">Training lanjutan host live</span>
     <h1>Jualan tetap jalan, ramai atau sepi.</h1>
-    <p class="lead">Untuk host yang sudah pernah live. Isinya bukan dasar, tetapi cara menaikkan pesanan dari penonton yang sama: membaca angka live, loop jualan 3 menit, menaikkan nilai pesanan, dan playbook saat ramai maupun sepi. Baca semua modul, kerjakan latihannya, lalu ikuti tes di akhir.</p>
+    <p class="lead">Untuk host yang sudah pernah live. Isinya bukan dasar, tetapi cara menaikkan pesanan dari penonton yang sama: membaca angka live, loop jualan 3 menit, menaikkan nilai pesanan, dan playbook saat ramai maupun sepi. Urutannya: baca semua materi dulu, lalu latihan soal dengan pembahasan, baru tes akhir.</p>
     <div class="steps">
-      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 60 menit. Disusun dari angka Dasbor LIVE dan 17 butir penilaian TikTok. Tiap modul ada latihan kasus.</span></div></div>
-      <div class="step"><span class="step-n">2</span><div><b>Tes pilihan ganda</b><span>40 soal kasus dan hitungan, 30 menit. Semua soal diambil dari materi. Nilai minimal lulus 80.</span></div></div>
-      <div class="step"><span class="step-n">3</span><div><b>Hasil langsung keluar</b><span>Nilai dan modul yang perlu dipelajari ulang tampil setelah tes. Atasan menerima hasilnya.</span></div></div>
+      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 60 menit, materi saja tanpa soal di tengah. Disusun dari angka Dasbor LIVE dan 17 butir penilaian TikTok.</span></div></div>
+      <div class="step"><span class="step-n">2</span><div><b>Latihan soal</b><span>Setelah semua materi selesai. Setiap soal langsung ada pembahasannya, dan latihan ini tidak dinilai.</span></div></div>
+      <div class="step"><span class="step-n">3</span><div><b>Tes akhir</b><span>40 soal kasus dan hitungan, 30 menit, lulus minimal 80. Nilainya langsung keluar dan diterima atasan.</span></div></div>
     </div>
   </div>
   <div>
@@ -108,22 +109,13 @@
       const cls = ["mod-link", isDone(m.id) ? "done" : "", m.id === curId ? "on" : ""].join(" ");
       return `<button class="${cls}" data-m="${m.id}" ${open ? "" : "disabled"} title="${esc(m.judul)}"><span class="mod-dot">${isDone(m.id) ? "✓" : m.no}</span><span class="mod-name">${esc(m.judul)}</span></button>`;
     }).join("");
+    const all = allDone();
+    const stages = `<button class="mod-link stage ${S.practiceDone ? "done" : ""} ${curId === "practice" ? "on" : ""}" data-stage="practice" ${all ? "" : "disabled"} title="Latihan soal"><span class="mod-dot">${S.practiceDone ? "✓" : "L"}</span><span class="mod-name">Latihan soal</span></button>
+      <button class="mod-link stage" data-stage="ready" ${all && S.practiceDone ? "" : "disabled"} title="Tes akhir"><span class="mod-dot">T</span><span class="mod-name">Tes akhir</span></button>`;
+    const label = !all ? "Latihan terbuka setelah semua modul" : S.practiceDone ? "Lanjut ke tes akhir" : "Lanjut ke latihan";
     return `<aside class="side"><h4>Progres materi · ${doneN}/${MODS.length}</h4><div class="prog"><i style="width:${(doneN / MODS.length) * 100}%"></i></div>
-      <div class="side-list">${items}</div>
-      <div class="side-test"><button class="btn ${allDone() ? "btn-primary" : "btn-ghost"} btn-sm btn-block" id="goTest" ${allDone() ? "" : "disabled"}>${allDone() ? "Lanjut ke tes" : "Tes terbuka setelah semua modul"}</button></div></aside>`;
-  }
-
-  function practiceHtml(c, key) {
-    const st = (S.read[S.cur] && S.read[S.cur][key]) || null;
-    const opts = c.o.map((t, i) => {
-      let cls = "opt";
-      if (st && st.ok && i === c.a) cls += " right";
-      else if (st && !st.ok && i === st.pick) cls += " wrong";
-      return `<button class="${cls}" data-k="${key}" data-i="${i}" ${st && st.ok ? "disabled" : ""}>${esc(t)}</button>`;
-    }).join("");
-    let why = "";
-    if (st) why = st.ok ? `<div class="why ok"><b>Benar.</b> ${esc(c.why)}</div>` : `<div class="why no"><b>Belum tepat.</b> Baca lagi bagian materi di atas, lalu coba pilih jawaban lain.</div>`;
-    return `<section class="practice"><span class="kick">Latihan</span><h4>${esc(c.q)}</h4>${opts}${why}</section>`;
+      <div class="side-list">${items}${stages}</div>
+      <div class="side-test"><button class="btn ${all ? "btn-primary" : "btn-ghost"} btn-sm btn-block" id="goTest" ${all ? "" : "disabled"}>${label}</button></div></aside>`;
   }
 
   // urutan pilihan latihan diacak sekali per modul supaya jawaban tidak selalu di atas
@@ -146,8 +138,6 @@
     S.cur = m.id; S.view = "lesson"; save();
     const r = (S.read[m.id] = S.read[m.id] || { secs: 0 });
     const need = r.need || m.minDetik;
-    const keys = ["cek", "cek2"].filter((k) => m[k]);
-    const cks = {}; keys.forEach((k) => { cks[k] = shuffledCek(m, k); });
     const idx = MODS.indexOf(m);
     const next = MODS[idx + 1];
 
@@ -156,37 +146,23 @@
       <article class="lesson">
         <div class="lesson-head"><span class="kick">Modul ${m.no} dari ${MODS.length}</span><h2>${esc(m.judul)}</h2><p>${esc(m.ringkas)}</p></div>
         <div class="lesson-body">${m.html}</div>
-        <div id="prac">${keys.map((k) => practiceHtml(cks[k], k)).join("")}</div>
         <div class="lesson-nav">
           <button class="btn btn-ghost" id="prev" ${idx === 0 ? "hidden" : ""}>Modul sebelumnya</button>
           <span class="wait" id="wait"></span>
-          <button class="btn btn-primary" id="next" disabled>${next ? "Selesai, lanjut modul " + next.no : "Selesai, lanjut ke tes"}</button>
+          <button class="btn btn-primary" id="next" disabled>${next ? "Selesai, lanjut modul " + next.no : S.practiceDone ? "Selesai, lanjut ke tes akhir" : "Materi selesai, lanjut ke latihan"}</button>
         </div>
       </article></div>`;
 
     bindSide();
     document.getElementById("prev").onclick = () => viewLesson(MODS[idx - 1].id);
 
-    const prac = document.getElementById("prac");
-    prac.onclick = (e) => {
-      const b = e.target.closest(".opt"); if (!b || b.disabled) return;
-      const k = b.dataset.k, i = +b.dataset.i;
-      r[k] = { pick: i, ok: i === cks[k].a }; save();
-      prac.innerHTML = keys.map((kk) => practiceHtml(cks[kk], kk)).join("");
-      update();
-    };
-
     const nextBtn = document.getElementById("next");
     const wait = document.getElementById("wait");
     function update() {
       const left = need - r.secs;
-      const practOk = keys.every((k) => r[k] && r[k].ok);
-      const ok = r.done || (left <= 0 && practOk);
+      const ok = r.done || left <= 0;
       nextBtn.disabled = !ok;
-      if (r.done) wait.textContent = "";
-      else if (left > 0) wait.textContent = "Baca dulu, tombol lanjut aktif dalam " + fmt(left);
-      else if (!practOk) wait.textContent = "Jawab latihan dengan benar untuk lanjut";
-      else wait.textContent = "";
+      wait.textContent = !r.done && left > 0 ? "Baca dulu, tombol lanjut aktif dalam " + fmt(left) : "";
     }
     update();
     tick = setInterval(() => {
@@ -198,14 +174,90 @@
 
     nextBtn.onclick = () => {
       r.done = true; delete r.need; save();
-      if (next) viewLesson(next.id); else { S.view = "ready"; save(); route(); }
+      // lanjut ke modul berikutnya; kalau semua materi sudah selesai (modul terakhir, atau baca ulang setelah tes), lanjut ke tahap berikutnya
+      if (next && !(allDone() && S.lastResult)) viewLesson(next.id);
+      else if (allDone()) { S.view = S.practiceDone ? "ready" : "practice"; save(); route(); }
+      else viewLesson(firstOpen());
     };
   }
 
   function bindSide() {
     document.querySelectorAll(".mod-link").forEach((b) => b.onclick = () => { stopTick(); viewLesson(b.dataset.m); window.scrollTo(0, 0); });
+    const go = (view) => { stopTick(); S.view = view; save(); route(); };
+    document.querySelectorAll(".mod-link.stage").forEach((b) => b.onclick = () => go(b.dataset.stage));
     const g = document.getElementById("goTest");
-    if (g) g.onclick = () => { stopTick(); S.view = "ready"; save(); route(); };
+    if (g) g.onclick = () => go(S.practiceDone ? "ready" : "practice");
+  }
+
+  // ---------------- 2b. Latihan (setelah semua materi, sebelum tes akhir) ----------------
+  function practiceItems() {
+    const out = [];
+    MODS.forEach((m) => ["cek", "cek2"].forEach((k) => { if (m[k]) out.push({ id: m.id + "_" + k, m, c: shuffledCek(m, k) }); }));
+    return out;
+  }
+
+  function viewPractice() {
+    S.view = "practice"; save();
+    hostTop();
+    const items = practiceItems();
+    const P = (S.prac = S.prac || { idx: 0, ans: {} });
+    if (P.idx >= items.length) return viewPracticeDone(items);
+
+    function render() {
+      const it = items[P.idx];
+      const st = P.ans[it.id] || null;
+      const opts = it.c.o.map((t, i) => {
+        let cls = "opt";
+        if (st && i === it.c.a) cls += " right";
+        else if (st && !st.ok && i === st.pick) cls += " wrong";
+        return `<button class="${cls}" data-i="${i}" ${st ? "disabled" : ""}>${esc(t)}</button>`;
+      }).join("");
+      const why = !st ? "" : st.ok
+        ? `<div class="why ok"><b>Benar.</b> ${esc(it.c.why)}</div>`
+        : `<div class="why no"><b>Belum tepat.</b> Jawaban yang benar ditandai hijau. ${esc(it.c.why)}</div>`;
+      app.innerHTML = `<div class="test-wrap"><div class="q-card">
+        <div class="q-meta"><span>Latihan · soal ${P.idx + 1} dari ${items.length}</span><span>Tidak dinilai</span></div>
+        <div class="prac-from">Dari modul ${it.m.no}: ${esc(it.m.judul)}</div>
+        <div class="q-text">${esc(it.c.q)}</div>
+        <div id="opts">${opts}</div>${why}
+        <div class="lesson-nav">
+          <button class="btn btn-ghost" id="pv" ${P.idx === 0 ? "disabled" : ""}>Sebelumnya</button>
+          <button class="btn btn-primary" id="nx" ${st ? "" : "disabled"}>${P.idx < items.length - 1 ? "Soal berikutnya" : "Selesai latihan"}</button>
+        </div>
+      </div>
+      <p class="muted" style="text-align:center;font-size:13px;margin-top:14px">Latihan ini untuk memastikan kamu paham materinya. Setelah latihan selesai, baru tes akhir yang dinilai. <button class="linklike" id="toMateri">Buka materi lagi</button></p></div>`;
+      document.getElementById("opts").onclick = (e) => {
+        const b = e.target.closest(".opt"); if (!b || b.disabled) return;
+        const i = +b.dataset.i;
+        P.ans[it.id] = { pick: i, ok: i === it.c.a }; save(); render();
+      };
+      document.getElementById("pv").onclick = () => { P.idx--; save(); render(); window.scrollTo(0, 0); };
+      document.getElementById("nx").onclick = () => { P.idx++; save(); if (P.idx >= items.length) viewPracticeDone(items); else { render(); window.scrollTo(0, 0); } };
+      document.getElementById("toMateri").onclick = () => { S.view = "lesson"; save(); viewLesson(it.m.id); window.scrollTo(0, 0); };
+    }
+    render();
+  }
+
+  function viewPracticeDone(items) {
+    const P = S.prac;
+    S.practiceDone = true; S.view = "practice"; save();
+    hostTop();
+    const benar = items.filter((it) => P.ans[it.id] && P.ans[it.id].ok).length;
+    const salah = [];
+    items.forEach((it) => { if (!(P.ans[it.id] && P.ans[it.id].ok) && !salah.includes(it.m)) salah.push(it.m); });
+    app.innerHTML = `<div class="test-wrap"><div class="card">
+      <span class="pill">Latihan selesai</span>
+      <h2 style="font-size:28px;margin:12px 0 6px">${benar} dari ${items.length} soal latihan benar</h2>
+      <p class="muted">Latihan tidak dinilai dan tidak dikirim ke atasan. Yang dinilai adalah tes akhir.</p>
+      ${salah.length ? `<div class="note warn" style="margin:16px 0"><b>Sebaiknya baca lagi sebelum tes:</b><div class="again">${salah.map((m) => `<button class="btn btn-ghost btn-sm" data-m="${m.id}">Modul ${m.no}: ${esc(m.judul)}</button>`).join("")}</div></div>` : `<div class="note" style="margin:16px 0">Semua soal latihan benar. Kamu siap untuk tes akhir.</div>`}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-ghost" id="redo">Ulangi latihan</button>
+        <button class="btn btn-primary" id="toTest">Lanjut ke tes akhir</button>
+      </div>
+    </div></div>`;
+    app.querySelectorAll(".again button").forEach((b) => b.onclick = () => { S.view = "lesson"; save(); viewLesson(b.dataset.m); window.scrollTo(0, 0); });
+    document.getElementById("redo").onclick = () => { S.prac = { idx: 0, ans: {} }; S.order = {}; save(); viewPractice(); window.scrollTo(0, 0); };
+    document.getElementById("toTest").onclick = () => { S.view = "ready"; save(); route(); };
   }
 
   // ---------------- 3. Siap tes ----------------
@@ -224,10 +276,12 @@
       <div id="err"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-ghost" id="back">Baca materi lagi</button>
+        <button class="btn btn-ghost" id="relat">Ulangi latihan</button>
         <button class="btn btn-primary" id="start">Mulai tes sekarang</button>
       </div>
     </div></div>`;
     document.getElementById("back").onclick = () => { S.view = "lesson"; save(); viewLesson(S.cur || MODS[0].id); };
+    document.getElementById("relat").onclick = () => { S.prac = { idx: 0, ans: {} }; S.view = "practice"; save(); route(); };
     document.getElementById("start").onclick = async (e) => {
       const b = e.currentTarget; b.disabled = true; b.textContent = "Menyiapkan soal...";
       try {
