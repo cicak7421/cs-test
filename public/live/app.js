@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const MODS = window.LIVE_MODULES || [];
-  const KEY = "bb_live_v1";
+  const KEY = "bb_live_v2";
   const app = document.getElementById("app");
   const topRight = document.getElementById("topRight");
   const modal = document.getElementById("modal");
@@ -62,12 +62,12 @@
     app.innerHTML = `
 <section class="hero">
   <div>
-    <span class="pill">Training wajib host live</span>
+    <span class="pill">Training lanjutan host live</span>
     <h1>Jualan tetap jalan, ramai atau sepi.</h1>
-    <p class="lead">Materi ini berisi cara kerja host live BagusBag: kenal produk, membuka live, demo, menghadapi live ramai dan sepi, sampai closing. Baca semua modul, kerjakan latihan kecil di setiap modul, lalu ikuti tes di akhir.</p>
+    <p class="lead">Untuk host yang sudah pernah live. Isinya bukan dasar, tetapi cara menaikkan pesanan dari penonton yang sama: membaca angka live, loop jualan 3 menit, menaikkan nilai pesanan, dan playbook saat ramai maupun sepi. Baca semua modul, kerjakan latihannya, lalu ikuti tes di akhir.</p>
     <div class="steps">
-      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 30 sampai 40 menit. Setiap modul punya waktu baca minimal dan satu latihan.</span></div></div>
-      <div class="step"><span class="step-n">2</span><div><b>Tes pilihan ganda</b><span>33 soal, 25 menit. Nilai minimal lulus 80. Pindah tab saat tes akan tercatat.</span></div></div>
+      <div class="step"><span class="step-n">1</span><div><b>${MODS.length} modul materi</b><span>Sekitar 45 sampai 60 menit. Setiap modul punya waktu baca minimal dan latihan kasus.</span></div></div>
+      <div class="step"><span class="step-n">2</span><div><b>Tes pilihan ganda</b><span>40 soal kasus dan hitungan, 30 menit. Nilai minimal lulus 80. Pindah tab saat tes akan tercatat.</span></div></div>
       <div class="step"><span class="step-n">3</span><div><b>Hasil langsung keluar</b><span>Nilai dan modul yang perlu dipelajari ulang tampil setelah tes. Atasan menerima hasilnya.</span></div></div>
     </div>
   </div>
@@ -217,7 +217,7 @@
       <h2 style="font-size:28px;margin:12px 0 6px">Siap ikut tes?</h2>
       <p class="muted">Kerjakan sendiri tanpa bertanya ke teman. Hasilnya dikirim ke atasan.</p>
       <div class="rules">
-        <div class="step"><span class="step-n">1</span><div><b>33 soal pilihan ganda, 25 menit</b><span>Timer mulai begitu kamu menekan tombol di bawah. Waktu habis = jawaban otomatis dikumpulkan.</span></div></div>
+        <div class="step"><span class="step-n">1</span><div><b>40 soal pilihan ganda, 30 menit</b><span>Timer mulai begitu kamu menekan tombol di bawah. Waktu habis = jawaban otomatis dikumpulkan.</span></div></div>
         <div class="step"><span class="step-n">2</span><div><b>Nilai minimal lulus 80</b><span>Kalau belum lulus, kamu wajib membaca ulang modul yang nilainya rendah sebelum tes lagi.</span></div></div>
         <div class="step"><span class="step-n">3</span><div><b>Jangan pindah tab atau aplikasi</b><span>Setiap keluar dari halaman tes tercatat dan terlihat oleh atasan.</span></div></div>
       </div>
