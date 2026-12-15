@@ -155,7 +155,7 @@
         if (!next) break;
         autoEvalId = next.id; renderTable();
         try {
-          const r = await api("/api/admin/evaluate", { method: "POST", body: JSON.stringify({ candidate_id: next.id }) });
+          const r = await api("/api/admin/update", { method: "POST", body: JSON.stringify({ action: "evaluate", candidate_id: next.id }) });
           Object.assign(next, { essay_score: r.essay_score, complaint_score: r.complaint_score, total_score: r.total_score, ai_evaluation: r.ai_evaluation, evaluated_at: new Date().toISOString() });
         } catch (_) { autoEvalFailed.add(next.id); }
       }
@@ -277,7 +277,7 @@
       const evalBtn = $("evalBtn");
       if (evalBtn) evalBtn.onclick = async () => {
         evalBtn.disabled = true; evalBtn.textContent = "AI sedang menilai (sekitar 10-30 detik)...";
-        try { await api("/api/admin/evaluate", { method: "POST", body: JSON.stringify({ candidate_id: id }) }); await load(); openDetail(id); }
+        try { await api("/api/admin/update", { method: "POST", body: JSON.stringify({ action: "evaluate", candidate_id: id }) }); await load(); openDetail(id); }
         catch (e) { evalBtn.disabled = false; evalBtn.textContent = "Coba lagi"; alert(e.message); }
       };
       $("decSeg").querySelectorAll("button").forEach((b) => b.onclick = async () => {

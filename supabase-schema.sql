@@ -128,3 +128,33 @@ drop policy if exists cs_app_all on public.cs_complaint_simulations;
 create policy cs_app_all on public.cs_complaint_simulations for all to cs_app using (true) with check (true);
 drop policy if exists cs_app_all on public.cs_complaint_messages;
 create policy cs_app_all on public.cs_complaint_messages for all to cs_app using (true) with check (true);
+
+-- =========================================================
+-- Training & tes host live BagusBag Jakarta (halaman /live).
+-- Satu baris = satu percobaan tes. Aman dijalankan berulang.
+-- =========================================================
+create table if not exists cs_live_attempts (
+  id uuid primary key default gen_random_uuid(),
+  host_name text not null,
+  phone text,
+  status text not null default 'in_progress' check (status in ('in_progress', 'submitted')),
+  training_seconds int not null default 0,
+  started_at timestamptz not null default now(),
+  submitted_at timestamptz,
+  duration_seconds int,
+  score int,
+  total int,
+  percent int,
+  passed boolean,
+  module_scores jsonb,
+  answers jsonb,
+  tab_switches int not null default 0,
+  auto_submitted boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists cs_idx_live_attempts_started on cs_live_attempts(started_at desc);
+create index if not exists cs_idx_live_attempts_phone on cs_live_attempts(phone);
+alter table cs_live_attempts enable row level security;
+grant select, insert, update, delete on public.cs_live_attempts to cs_app;
+drop policy if exists cs_app_all on public.cs_live_attempts;
+create policy cs_app_all on public.cs_live_attempts for all to cs_app using (true) with check (true);

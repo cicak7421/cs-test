@@ -6,4 +6,5 @@ module.exports = {
   TEST_ANSWERS: "cs_test_answers",
   SIMULATIONS: "cs_complaint_simulations",
   MESSAGES: "cs_complaint_messages",
+  LIVE_ATTEMPTS: "cs_live_attempts", // training & tes host live BagusBag
 };

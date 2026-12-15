@@ -2,11 +2,13 @@
 // POST { candidate_id, decision?, hr_notes? }     -> ubah keputusan seleksi & catatan HR
 // POST { action: "delete", candidate_ids: [...] } -> hapus data tes kandidat. Jawaban,
 //      sesi simulasi, dan transkrip ikut terhapus (ON DELETE CASCADE). Tidak bisa dibatalkan.
-// (Hapus digabung di sini karena paket Vercel Hobby maksimal 12 serverless function.)
+// POST { action: "evaluate", candidate_id }       -> nilai (ulang) kandidat dengan AI (dulu api/admin/evaluate.js)
+// (Hapus & nilai digabung di sini karena paket Vercel Hobby maksimal 12 serverless function.)
 
 const { getSupabaseAdmin } = require("../_lib/supabaseClient");
 const T = require("../_lib/tables");
 const { requireAdmin } = require("../_lib/adminAuth");
+const { evaluateCandidate } = require("../_lib/evaluateCandidate");
 
 const DECISIONS = ["new", "shortlist", "interview", "hired", "rejected"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,6 +35,16 @@ module.exports = async (req, res) => {
   try {
     const body = req.body || {};
     if (body.action === "delete") return await deleteCandidates(body, res);
+    if (body.action === "evaluate") {
+      if (!body.candidate_id) return res.status(400).json({ error: "candidate_id wajib diisi." });
+      try {
+        return res.status(200).json(await evaluateCandidate(getSupabaseAdmin(), body.candidate_id));
+      } catch (err) {
+        console.error("admin/update evaluate error:", err);
+        if (/tidak ditemukan/.test(String(err && err.message))) return res.status(404).json({ error: "Kandidat tidak ditemukan." });
+        return res.status(500).json({ error: "Penilaian AI gagal. Coba lagi sebentar." });
+      }
+    }
 
     const { candidate_id, decision, hr_notes } = body;
     if (!candidate_id) return res.status(400).json({ error: "candidate_id wajib diisi." });

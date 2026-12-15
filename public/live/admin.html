@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hasil Training Host Live · BagusBag Jakarta</title>
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="/live/live.css" />
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/live/admin.html"><span class="brand-mark">BB</span><span>Hasil Training Host Live<small>Panel atasan</small></span></a>
+    <div class="top-right"><a class="btn btn-ghost btn-sm" href="/admin.html">Panel CS</a><button class="btn btn-ghost btn-sm" id="logout">Keluar</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <h1 style="font-size:28px">Hasil tes host live</h1>
+  <p class="muted" style="margin:6px 0 0">Link training untuk host: <b id="hostLink"></b> <button class="btn btn-ghost btn-sm" id="copy">Salin</button></p>
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <input type="search" id="q" class="grow" placeholder="Cari nama atau nomor WA..." />
+    <select id="mode">
+      <option value="best">Nilai terbaik per host</option>
+      <option value="all">Semua percobaan</option>
+    </select>
+    <select id="st">
+      <option value="">Semua status</option>
+      <option value="pass">Lulus</option>
+      <option value="fail">Belum lulus</option>
+      <option value="prog">Sedang tes / tidak dikumpulkan</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" id="reload">Muat ulang</button>
+    <button class="btn btn-ghost btn-sm" id="csv">Unduh CSV</button>
+  </div>
+  <div id="err"></div>
+  <div class="table-wrap">
+    <table class="adm">
+      <thead><tr><th>Host</th><th>Tanggal tes</th><th>Nilai</th><th>Status</th><th>Percobaan</th><th>Waktu baca materi</th><th>Lama tes</th><th>Keluar halaman</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="8" class="muted">Memuat data...</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<div class="drawer" id="drawer"><div class="drawer-panel" id="dp"></div></div>
+<script src="/live/admin.js"></script>
+</body>
+</html>

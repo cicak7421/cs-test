@@ -74,7 +74,7 @@ Jika error pada `cs_uniq_candidates_email`, berarti ada email ganda di data lama
 
 Fitur baru untuk mendapatkan kandidat CS terbaik:
 - **Skor akhir 0-100** = pilihan ganda & ketelitian 30% + esai 30% + simulasi komplain 40% (bobot di `api/_lib/scoring.js`).
-- **Penilaian AI dengan rubrik CS** (`api/admin/evaluate.js`): empati, penggalian informasi, solusi & kebijakan, profesionalisme, ketenangan. Menghasilkan skor esai, skor simulasi, ringkasan, kekuatan, dan catatan perhatian.
+- **Penilaian AI dengan rubrik CS** (`api/admin/update.js`, action `evaluate`): empati, penggalian informasi, solusi & kebijakan, profesionalisme, ketenangan. Menghasilkan skor esai, skor simulasi, ringkasan, kekuatan, dan catatan perhatian.
 - **Ranking otomatis** di panel HR, filter status/keputusan, tombol "Nilai semua yang belum dinilai", dan unduh CSV.
 - **Alur keputusan**: Baru, Shortlist, Interview, Diterima, Ditolak, plus catatan HR per kandidat.
 - **Penanda integritas**: jumlah pindah tab dan paste di esai dicatat (hanya penanda, tidak mengurangi skor).
@@ -82,3 +82,15 @@ Fitur baru untuk mendapatkan kandidat CS terbaik:
 - `vercel.json` menambah batas durasi fungsi AI agar penilaian tidak timeout.
 
 Skor AI adalah alat bantu penyaringan. Keputusan akhir tetap oleh HR setelah membaca jawaban dan transkrip.
+
+
+## Akademi Host Live BagusBag (`/live`)
+
+Modul terpisah untuk melatih dan menguji host live BagusBag Jakarta. Tidak mengubah alur tes CS.
+
+- **Host**: `https://domain-kamu/live/` → isi nama & WhatsApp → 11 modul materi (ada waktu baca minimal + latihan per modul) → tes 33 soal pilihan ganda, 25 menit, lulus 80. Kalau belum lulus, modul yang nilainya rendah wajib dibaca ulang sebelum tes lagi.
+- **Atasan**: `https://domain-kamu/live/admin.html` (password sama dengan panel HR) → nilai per host, nilai per modul, jawaban per soal, waktu baca materi, jumlah keluar halaman, unduh CSV.
+- **Materi**: `public/live/materi.js`. Gambar di `public/live/img/`.
+- **Soal & kunci jawaban**: `api/_lib/liveQuiz.js` (hanya di server; `a` = indeks jawaban benar, `m` = modul). Nilai lulus dan durasi juga di file ini.
+- **API**: `api/live.js` (satu function untuk semua aksi, karena batas 12 function Vercel Hobby).
+- **Database**: tabel `cs_live_attempts` (lihat bagian akhir `supabase-schema.sql`).

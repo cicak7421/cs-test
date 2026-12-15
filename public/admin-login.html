@@ -34,7 +34,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Login gagal.");
     sessionStorage.setItem("admin_token", data.token);
-    window.location.href = "/admin.html";
+    const next = new URLSearchParams(location.search).get("next");
+    window.location.href = next && /^\/(?!\/)[a-z0-9\/._-]*$/i.test(next) ? next : "/admin.html";
   } catch (err) {
     errorBox.textContent = err.message; errorBox.className = "error-box";
     btn.disabled = false; btn.textContent = "Masuk";

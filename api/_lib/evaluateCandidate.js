@@ -1,6 +1,6 @@
 // api/_lib/evaluateCandidate.js
 // Logika penilaian AI (Groq) untuk satu kandidat: esai + transkrip simulasi komplain.
-// Dipakai oleh api/admin/evaluate.js (nilai ulang manual) dan api/auto-evaluate.js
+// Dipakai oleh api/admin/update.js action "evaluate" (nilai ulang manual) dan api/auto-evaluate.js
 // (otomatis begitu tes kandidat selesai).
 // Skor akhir = objektif 30% + esai 30% + simulasi komplain 40%.
 
